@@ -1,3 +1,5 @@
 ---
 title: "index"
 ---
+
+This website is a tool to help me aggregate notes from multiple sources while studying for comps
