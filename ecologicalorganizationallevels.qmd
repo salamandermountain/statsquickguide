@@ -1,0 +1,60 @@
+---
+title: "Ecological Organizational Levels"
+---
+
+#### **1) Single Species - Single Site (Population of Individuals)**
+
+| State Variables | Vital Rates                              |
+|-----------------|------------------------------------------|
+| Abundance (N)   | Survival Probability (phi)               |
+|                 | Recruitment (Births and Immigration) (y) |
+
+#### **2) Single Species - Multiple Sites (Metapopulation of Individuals)**
+
++-------------------------------+----------------------------------+
+| State Variables               | Vital Rates                      |
++===============================+==================================+
+| Abundance (N per site)        | Extinction Probability           |
+|                               |                                  |
+|                               | (1 - survival rate phi per site) |
++-------------------------------+----------------------------------+
+| Presence/Absence (z per site) | Colonization Rate                |
+|                               |                                  |
+|                               | (recruitment y per site)         |
++-------------------------------+----------------------------------+
+| Occupancy Probability (psi)   | Dispersal Rate                   |
++-------------------------------+----------------------------------+
+
+-   Occupancy probability (psi) is directly related to abundance, since it is simply the probability that abundance \> 0
+
+#### **3) Multiple Species - One Site (Community "Population" of Species)**
+
++----------------------------------+-------------------------------------+
+| State Variables                  | Vital Rates                         |
++==================================+=====================================+
+| Abundance (N per species)        | Extinction Probability              |
+|                                  |                                     |
+|                                  | (1 - survival rate phi per species) |
++----------------------------------+-------------------------------------+
+| Presence/Absence (z per species) | Colonization Rate                   |
+|                                  |                                     |
+|                                  | (recruitment y per species)         |
++----------------------------------+-------------------------------------+
+| Species Richness                 |                                     |
++----------------------------------+-------------------------------------+
+
+#### **4) Multiple Species - Multiple Site (Metacommunity of Species / "Population of Communities")**
+
++--------------------------+----------------------------------------------+
+| State Variables          | Vital Rates                                  |
++==========================+==============================================+
+| Abundance                | Extinction Probability                       |
+|                          |                                              |
+| (N per species and site) | (1 - survival rate phi per species and site) |
++--------------------------+----------------------------------------------+
+| Presence/Absence         | Colonization Rate                            |
+|                          |                                              |
+| (z per species and site) | (recruitment y per species and site)         |
++--------------------------+----------------------------------------------+
+| Species Richness         | Dispersal rates per species and site         |
++--------------------------+----------------------------------------------+

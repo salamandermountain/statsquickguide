@@ -1,0 +1,227 @@
+---
+title: "Survival Models"
+---
+
+All that survival models need to do is calculate **survival probability**, which is the number of individuals that survived from time t to time t + 1 divided by the total number of individuals at time t.
+
+### Cormack-Jolly-Seber Models
+
+These models use **capture-recapture data**, where a marked individual is released and recaptured numerous times. The challenge in estimating survival probability is differentiating individuals who have truly died, from those who were not detected at time t + 1. By extending to time t + 2, you may be able to recapture individuals who were missed at t +1 to better assess true survival.
+
+-   **Process Model**: True Survival (0/1) \~ Bernoulli(1 sampling event, survival probability)
+
+-   **Observation Model**: Apparent Survival \~ Bernoulli(1 true survival state, detection probability)
+
+-   **Y-Data (Response)**: Capture histories for individuals
+
+| Site         | Sample 1 | Sample 2 | Sample 3 | Sample 4 |
+|--------------|----------|----------|----------|----------|
+| Individual 1 | 0        | 1        | 1        | 0        |
+| Individual 2 | 0        | 0        | 0        | 1        |
+| Individual 3 | 1        | 0        | 1        | 1        |
+| Individual 4 | 1        | 1        | 1        | 1        |
+| Individual 5 | 1        | 0        | 1        | 0        |
+
+-   **Assumptions**:
+
+    -   Independent and random detection of individuals
+
+    -   No false positives
+
+    -   Instantaneous, regular re-sampling
+
+**How are parameters estimated?**
+
+-   Initialize true survival z\[i,t\]
+
+    -   First capture, and instances where an individual was captured alive, can be given a value of 1 since survival at these instances is known
+
+-   Design models for survival probability (phi) and detection probability (p)
+
+    > logit(phi\[i,t\]) \<- beta0 + beta1 \* x1 + beta2 \* x2
+    >
+    > logit(p\[i,t\]) \<- alpha0 + alpha1 \* x1 + alpha2 \* x2
+
+-   Link survival and detection models to calculate likelihood
+
+    > z\[i,t\] \~ dbern(z\[i, t-1\]\*phi\[i, t-1\])
+    >
+    > y\[i,t\] \~ dbern(z\[i, t\]\*p\[i, t-1\])
+
+------------------------------------------------------------------------
+
+### Mark-Recovery Data Survival
+
+These models estimate survival probability **using animals who are marked, and the mark is recovered when they die**. The challenge is that not all dead individuals will have their mark recovered, so **recovery probability** must be estimated in addition to **survival probability**.
+
+-   **Process Model**: True Survival (0/1) \~ Bernoulli(1 sampling event, survival probability)
+
+-   **Observation Model**: Recovery \~ Bernoulli(1 true survival state, recovery probability)
+
+-   **Y-Data (Response)**: a) Histories for individual with mark and recapture intervals marked as 1, including individuals that were never recovered, that is then converted into b) an array of total recoveries by year compared to capture year
+
+    a\)
+
+| Individual   | Year 1 | Year 2 | Year 3 | Year 4 |
+|--------------|--------|--------|--------|--------|
+| Individual 1 | 1      | 0      | 0      | 0      |
+| Individual 2 | 1      | 0      | 0      | 1      |
+| Individual 3 | 1      | 0      | 1      | 0      |
+| Individual 4 | 1      | 0      | 0      | 1      |
+| Individual 5 | 1      | 0      | 1      | 0      |
+
+b\)
+
+| Capture Year | Year 2 | Year 3 | Year 4 | Year 5 | Year 6 | Never Recovered |
+|--------------|--------|--------|--------|--------|--------|-----------------|
+| Year 1       | 3      | 10     | 15     | 7      | 2      | 3               |
+| Year 2       | 0      | 5      | 9      | 8      | 1      | 17              |
+| Year 3       | 0      | 0      | 2      | 17     | 5      | 16              |
+| Year 4       | 0      | 0      | 0      | 1      | 4      | 35              |
+| Year 5       | 0      | 0      | 0      | 0      | 3      | 37              |
+
+-   **Assumptions**:
+
+    -   Independent and random detection of individuals
+
+    -   Individuals may be detected anywhere, not just in study area
+
+    -   No false positives
+
+    -   Time of recovery is relatively temporally accurate to time of death
+
+#### How are parameters estimated?
+
+-   Set priors for **survival probability** **s** and **recovery probability r**
+
+    -   If desirable, can turn s\[t\] or r\[t\] into GLMMs to examine factors affecting both, and instead put priors on betas, alphas, etc
+
+        > model {
+        >
+        > mean.s \~ dunif(0,1)
+        >
+        > mean.r \~ dunif(0,1)
+        >
+        > for (t in 1:n.occasions) {
+        >
+        > s\[t\] \<- mean.s
+        >
+        > r\[t\] \<- mean.r
+        >
+        > }
+
+-   Define the **multinomial distribution** for the response
+
+    -   The **multinomial distribution** is essentially the binomial distribution for categorical variables (i.e. more than 2 possible outcomes). It is solved using matrix multiplication. The "categories/outcomes" in this instance are the recovery years.
+
+    -   The "number of trials" in this instance is the total number of individuals in a cohort (i.e. individuals marked in a specific year), each of which can occur once (i.e. at recovery).
+
+    -   So in each row, the counts in each recovery year are the number of "successes" in that category (year)
+
+**\# "Number of experiments" (i.e. number of individuals released in a year)**
+
+> for (t in 1:n.occasions) {
+>
+> rel\[t\] \<- sum(marr\[t,\])
+>
+> }
+
+**\# "Success probability" (per year)**
+
+-   Success probability is the product of **mortality probability** (i.e. 1 - **survival probability s** from time t to t+1) multiplied by the **recovery probability r**. Across multiple time steps, you will also need to multiply this number times the **survival probability s** that an animal made it from the previous time step to the current one
+
+    -   Ex: If released year 0, then:
+
+        -   Year 0: released
+
+        -   Year 1: (1-s1)\*r1
+
+            -   s1: probability of surviving current Year (1)
+
+            -   (1-s1): probability of mortality in current Year (1)
+
+            -   r1: probability of getting recovered in current Year (1)
+
+        -   Year 2: s1\*(1-s2)\*r2
+
+            -   s1: probability of surviving previous Year (1)
+
+            -   s2: probability of surviving current Year (2)
+
+            -   (1-s2): probability of mortality current Year (2)
+
+            -   r2: probability of getting recovered in current Year (2)
+
+        -   Year 3: s1\*s2\*(1-s3)\*r3
+
+            -   s1: probability of surviving first Year (1)
+
+            -   s2: probability of surviving previous Year (2)
+
+            -   s3: probability of surviving current Year (3)
+
+            -   (1-s3): probability of mortality current Year (3)
+
+            -   r3: probability of recovery current Year (r3)
+
+> for (t in 1:n.occasions) {
+>
+> pr\[t,t\] \<- (1-s\[t\]) \* r\[t\] ***\# For first potential recovery year***
+>
+> for (j in (t+1) : n.occasions) {
+>
+> pr\[t,j\] \<- prod(s\[t:(j-1\]) \* (1-s\[j\]) \* r\[j\] ***\# for subsequent capture years***
+>
+> }
+>
+> for (j in 1:(t-1)) {
+>
+> pr\[t,j\] \<- 0 ***\# for years prior to release***
+>
+> }}
+
+**\# Calculate probability of non-recovery**
+
+> for (t in 1:n.occasions) {
+>
+> pr\[t,n.occasions+1\] \<- 1-sum(pr\[t,1:n.occasions\])
+>
+> }
+
+**\# Set multinomial distribution**
+
+> for (t in 1:n.occasions) {
+>
+> marr\[t, 1:(n.occasions+1)\] \~ dmulti(pr\[t,\], rel\[t\])
+>
+> }
+>
+> } *\# end overall model*
+
+-   If there are factors that may change the survival or recovery between years (ex: age, hunting vs natural cause death), then s and r need to be parameterized and differentiated accordingly
+
+    -   If dealing with some individuals marked as juveniles, and others marked as adults, they will need separate arrays and multinom distributions, but both can use the same "survival probability adult" and "recovery probability adult" in setting this distributions, so that the two datasets/arrays get linked
+
+## **Merging capture-recapture and mark-recovoery data**
+
+This can be accomplished via **multistate models**. Capture-recapture data is limited in space and thus captures **apparent survival (phi)**, but mark recovery is not (i.e. recoveries beyond study site could occur) and thus could capture **survival (s)**. They are thus linked by **site fidelity (F)**. These can be merged together to create state transition and observation matrices(see: multistate model section)
+
+The response data would be a matrix of individuals (rows) by the number of sampling occasions (columns), with the recorded "states" of an individual at each sampling occasions
+
+-   **State Transition Matrices**:
+
+| State            | alive, in | alive, out | recent mortality | mortality |
+|------------------|-----------|------------|------------------|-----------|
+| alive, in        | s \* F    | s(1 - F)   | 1 - s            | 0         |
+| alive, out       | 0         | s          | 1-s              | 0         |
+| recent mortality | 0         | 0          | 0                | 1         |
+| mortality        | 0         | 0          | 0                | 1         |
+
+-   **Observation Matrices**:
+
+| State            | alive, seen | recovered dead | not seen or recovered |
+|------------------|-------------|----------------|-----------------------|
+| alive, in        | p           | 0              | 1-p                   |
+| alive, out       | 0           | 0              | 1                     |
+| recent mortality | 0           | r              | 1-r                   |
+| mortality        | 0           | 0              | 1                     |

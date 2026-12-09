@@ -1,0 +1,19 @@
+---
+title: "Hierarchical Modeling"
+---
+
+A **model** is an abstraction of a phenomenon, process, or system. It may be mathematical, graphical, or even verbal.
+
+**Hierarchical models** allow for explicit and formal representation of data using constituent models, where each component process of the data generation has its own independent model structure. Typically, this involves separate models of the underlying ecological **state process** and the imperfect **observation process**.
+
+Ecological systems lend themselves to hierarchical modeling, as they are often the product of hierarchical processes. (Many individuals make up a population, many populations make up a metapopulation, etc). In **scientific modeling**, underlying biological or physical processes are manifested as one component of the model, while in **statistical modeling** that distinction isn't necessarily made.
+
+There are three types of variance in hierarchical models, that must get accounted for and propagated forward:
+
+-   **Estimation Variance**: variance in estimation of parameters
+
+-   **Observation Variance**: variance due to sampling in data collection
+
+-   **Spatial/process Variance:** variance due to sampling a subset of an entire system (i.e. a population of populations, etc)
+
+All **parametric modeling** (frequentist and bayesian) assumes that the prescribed model is the "true" data generating model, and calculates posteriors, p-values etc for inference that is conditional on the model being true. They are doing "**parametric inference**" (i.e. making assumptions about the underlying distribution of the data and parameters)

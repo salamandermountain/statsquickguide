@@ -1,0 +1,511 @@
+---
+title: "Single Population Abundance Models"
+---
+
+### A Note on Probability Distributions
+
+The **Binomial distribution** or the **Poisson distribution** (and/or Negative Binomial, which is just Poisson allowing for overdispersion) may be used for abundance modeling.
+
+**Binomial distribution**s imagine the population as a fixed number of individuals, with each individual's detection as a success (observed, 1) or non-success (unobserved, 0). This is particularly useful in modeling the observation process, since the number of individuals that can be observed maxes out as the number of individuals in the state process.
+
+The **Poisson distribution** instead imagines each count as unbounded over positive integers. (Might be mistating this, but) It envisions populations instead as encounter rates, where each individual could be detected an infinite number of times. (i.e. Encounter rates: 5 animals were detected once, 6 animals were detected 10 times, 7 animals were detected 4 times, etc)
+
+-   When n (population/sample size) is very high, and p (detection rate) is very low, the binomial distribution converges on the Poisson distribution
+
+The **Negative Binomial Distribution** allows for overdispersion in encounter frequencies, such as when detections are non-independent (i.e. social grouping animals)
+
+------------------------------------------------------------------------
+
+### Model Types
+
+**N-Mixture Model**: hierarchical model that estimates underlying true abundance N at each site using poisson/negative binomial distribution, while simultaneously modeling observation/detection process, often using binomial distribution. It could also be considered a "metapopulation" model, since it is based on repeated counts across multiple sites.
+
+-   **Process Model**: true abundance/count per site \~ Poisson(lambda per site) (or Negative Binomial Distribution)
+
+-   **Observation Model**: observed abundance/count per site \~ Binomial(true abundance count per site, detection probability per individual)
+
+-   **Y-Data (Response)**: Individual counts of a species, with repeated sample events across several sites
+
+| Site   | Sample 1 | Sample 2 | Sample 3 | Sample 4 |
+|--------|----------|----------|----------|----------|
+| Site 1 | 9        | 7        | 10       | 9        |
+| Site 2 | 3        | 5        | 5        | 9        |
+| Site 3 | 23       | 14       | 15       | 29       |
+| Site 4 | 0        | 1        | 5        | 1        |
+| Site 5 | 1        | 9        | 11       | 4        |
+
+-   **Assumptions**:
+
+    -   Closed population (no BIDE), and individuals only detected at one site/sample unit
+
+        -   If a population is open, the sampling must be repeated over a fine enough scale that the population can be assumed to be closed, and different parameters must be estimated across the units for which the population might change (across seasons, or even per day in the case of short-lived organisms like butterflies)
+
+    -   Independent detection of individuals
+
+    -   Detection probability is equal across all individuals
+
+    -   No false positives or double counts
+
+#### **How are parameters estimated?**
+
+1\) Create regression models for abundance per site (N~i~) and observed abundance per site per sampling event (y~i,j~)
+
+-   log(Lambda~i~) = beta0 + beta1 \* x1 + beta2 \* x2
+
+    logit(p~i,j~) = alpha0 + alpha1 \* x1 + alpha2 \* x2
+
+-   Set the probability distributions of the "true" and observed abundances
+
+    -   "True" Abundance (unobserved)
+
+        -   N~i~ \~ Poisson(Lambda~i~) (or Neg Bin)
+
+    -   Observed Abundance
+
+        -   y~i,j~ \~ Bin(N~i~, p~i,j~) (possibly zero-inflated)
+
+-   Link regression to true and observed abundances
+
+    -   i = number of sites (rows)
+
+    -   j = number of sampling events (columns)
+
+    -   N~i~ = unobserved true abundance, must be initialized (usually greater than or equal to max observed count at each site)
+
+    -   y~i,j~ = observed abundance, provided by data
+
+    -   Assign a lambda to each site and a p to each site/sampling event combo
+
+        -   log(Lambda\[i\]) = beta0 + beta1 \* x1 + beta2 \* x2
+
+        -   logit(p\[i,j\]) = alpha0 + alpha1 \* x1 + alpha2 \* x2
+
+    -   Calculate true abundance, and then observed abundance, based on N~i~ and p estimates
+
+        > for i in (1:nSite) {
+        >
+        > N\[i\] \~ dpois(Lambda\[i\])
+        >
+        > }
+
+        -   true abundance = probability of abundance at given site, which could be any number so it's a function of **lambda** in a **poisson distribution**, which is unbounded
+
+        > for (i in 1:nSite) {
+        >
+        > for (j in 1:nSamplingEvent) {
+        >
+        > y\[i, j\] \~ dbin(N\[i\], p\[i, j\])
+        >
+        > }}
+
+        -   observed abundance = true abundance of site \* detection probability per site/sampling event
+        -   Observed abundance is **binomially distributed**, since it's assumed there is a fixed number of individuals in the population that it's even possible to observe, and that fixed number is N~i~
+
+-   MLE used to estimate relevant parameters (may be frequentist or bayesian methods)
+
+    -   likelihood is joint probability of all individual detection/nondetections, over all capture histories
+
+-   Zero-Inflated Models add a hierarchical layer, binary dividing sites into suitable and unsuitable. Abundance is then only modeled on a poisson (or negative binomial) distribution for suitable sites. Random effects may also soak up enough overdispersion such that zero-inflation is unneccesary
+
+    -   Level 1: Suitability
+
+        -   z~i~ \~ Bernoulli(omega)
+
+            > ***\# Prior***
+            >
+            > omega \~ dunif(0,1)
+
+            > ***\# Start of Model***
+            >
+            > for (i in 1:R) { *\# Loop over R sites*
+            >
+            > z\[i\] \~ dbern(omega)
+
+    -   Level 2: Realized Abundance
+
+        -   N~i,k~ \| z~i~ \~ Poisson(z~i~ \* lambda~k~)
+
+            > ***\# Prior***
+            >
+            > for (k in 1:7) {
+            >
+            > alpha.lam\[k\] \~ dnorm(0, 0.01)
+            >
+            > p\[k\] \~ dunif(0,1)
+            >
+            > }
+
+            > ***\# Continuation of Model***
+            >
+            > for (k in 1:7) { *\# Loop over days (i.e. population closure only true per day, and population open across days)*
+            >
+            > N\[i,k\] \~ dpois(lam.eff\[i,k\]) *\# Latent state abundance*
+            >
+            > lam.eff\[i,k\] \<- z\[i\] \* lambda\[i,k\]
+            >
+            > log(lambda\[i,k\]) \<- alpha.lam\[k\]
+
+    -   Level 3: Observed Count
+
+        -   y~i,j,k~ \| N~i,k~ \~ Binomial(N~i,k~, p~i,j,k~)
+
+            > ***\# Continuation of Model***
+            >
+            > for (j in 1:T) { *\# Loop over temporal replicates (i.e. multiple temporal replicates within one day)*
+            >
+            > y\[i,j,k\] \~ dbin(p\[k\], N\[i,k\]
+            >
+            > } \# j } \# k } \# i
+
+------------------------------------------------------------------------
+
+**Capture-Recapture Model**: hierarchical model that estimates underlying true abundance N at each site, while simultaneously modeling observation/detection process, using data obtained from *individually identifiable animals* that have been recaptured.
+
+These models may be **spatial** (covering a specific, delineated area and accounting for spatial autocorrelation) or **nonspatial** (assume entire area is delimited and do not account for spatial autocorrelation).
+
+When used to estimate abundance for a **single population**, then only **detection probability p** can be affected by fixed or random effects, since there is no comparison of different abundances
+
+-   **Y-Data (Response)**: Capture histories for individuals
+
+| Site         | Sample 1 | Sample 2 | Sample 3 | Sample 4 |
+|--------------|----------|----------|----------|----------|
+| Individual 1 | 0        | 1        | 1        | 0        |
+| Individual 2 | 0        | 0        | 0        | 1        |
+| Individual 3 | 1        | 0        | 1        | 1        |
+| Individual 4 | 1        | 1        | 1        | 1        |
+| Individual 5 | 1        | 0        | 1        | 0        |
+
+-   **Assumptions**:
+
+    -   Individually identifiable units (individuals for population size, sites for occupied patches, etc)
+
+    -   Closed population (no BIDE), and individuals only detected at one site/sample unit
+
+    -   Independent detection of individuals
+
+    -   No false positives
+
+#### **How are parameters estimated?**
+
+-   Account for individuals that were never detected on the survey
+
+    -   Augment the data with M individuals that have a detection history of only zeros. M can be any number, but must be a larger number than the (hypothesized) true abundance, N
+        -   If M is too small, the posterior estimates of N will look cut off/truncated on the right
+        -   Essentially turns the abundance model into a zero-inflated occupancy model
+
+| Site  | Sample 1 | Sample 2 | Sample 3 | Sample 4 |
+|-------|----------|----------|----------|----------|
+| Ind 1 | 0        | 1        | 1        | 0        |
+| Ind 2 | 0        | 0        | 0        | 1        |
+| Ind 3 | 1        | 0        | 1        | 1        |
+| Ind 4 | 1        | 1        | 1        | 1        |
+| Ind 5 | 1        | 0        | 1        | 0        |
+| Ind 6 | 0        | 0        | 0        | 0        |
+| Ind 7 | 0        | 0        | 0        | 0        |
+| Ind 8 | 0        | 0        | 0        | 0        |
+| Ind 9 | 0        | 0        | 0        | 0        |
+
+-   Create a random variable "indicator variable" that says whether or not an individual is a "real" individual of the population. Set an distribution for this indicator based on the "inclusion probability" (i.e. what proportion of individuals are included (i.e. real)?)
+
+    -   i = individual
+
+    -   omega = inclusion probability
+
+    -   N = M\*omega
+
+        > omega \~ uniform(0,1) *\# Prior*
+        >
+        > z\[i\] = dbern(omega)
+
+-   Calculate the likelihood that an individual is included, accounting for detection probability
+
+    > model {
+    >
+    > for (i in 1:M) {
+    >
+    > z\[i\] \~ dbern(omega)
+    >
+    > for (j in 1:nSamplingEvents) {
+    >
+    > yAugmented\[i,j\] \~ dbern(p.eff\[i,j\])
+    >
+    > p.eff\[i,j\] \<- z\[i\] \* p \# Individuals can only be detected if indicator = 1
+    >
+    > }}
+
+-   Calculate true N by summing over the indicator variables (z)
+
+    > N \<- sum(z\[\])
+    >
+    > }
+
+-   If time-effects are included (i.e. detection probability can vary with sampling event), then modify model to p into a random variable
+
+    > for (i in 1:T) {
+    >
+    > p\[i\] \~ dunif(0,1)
+    >
+    > }
+
+    > for (j in 1:nSamplingEvents) {
+    >
+    > yAugmented\[i,j\] \~ dbern(p.eff\[i,j\])
+    >
+    > p.eff\[i,j\] \<- z\[i\] \* p\[j\]
+
+-   If there are memory or behavioral effects (i.e. trap happiness) then separate detection/capture probability into separate numbers corresponding to relevant behaviors
+
+-   Example, under a limited trap happiness scenario:
+
+> omega \~ dunif(0,1)
+>
+> p \~ dunif(0,1) \# Capture probability when not caught at t-1
+>
+> c \~ dunif(0,1) \# Capture probability when caught at t-1
+>
+> for (i in 1:M) {
+>
+> z\[i\] \~ dbern(omega)
+>
+> #First Occasion
+>
+> yAug\[i,1\] \~ dbern(p.eff\[i,1\])
+>
+> p.eff\[i,1\] \<- z\[i\] \* p
+>
+> #All Subsequent Occasions
+>
+> for (j in 2:T) {
+>
+> yAugmented\[i,j\] \~ dbern(p.eff\[i,j\])
+>
+> p.eff\[i,j\] \<- z\[i\] \* ( *(1 - yAug\[i, (j-1)\])* \* p + *yAug\[i, (j-1)\]* \* c )
+>
+> }} \# If not caught in last survey, use p, but if caught in last survey then use c
+
+-   If there are individual random effects that give individuals their own detection probabilities that can't be characterized by covariates, then adjust detection probability accordingly. There are many methods to do this.
+
+    -   Example of one method: individual heterogeneity modeled as random noise around a mean on a logit-transformed scale (using normal distribution)
+
+    > model {
+    >
+    > omega \~ dunif(0,1)
+    >
+    > mean.p \~ dunif(0,1) *\# average detection prob of population*
+    >
+    > mean.lp \<- logit(mean.p) *\# logit scale of avg detection prob of population*
+    >
+    > sd \~ dunif(0,5) *\# sd of detection prob of population (logit scale)*
+    >
+    > tau \~ 1/(sd\*sd) *\# sd of detection prob of population (transform to normal distribution scale)*
+    >
+    > for (i in 1:M) {
+    >
+    > z\[i\] \~ dbern(omega)
+    >
+    > eps\[i\] \~ dnorm(mean.lp, tau)
+    >
+    > logit(p\[i\]) \<- eps\[i\]
+    >
+    > p.eff\[i\] \<- z\[i\] \* p\[i\]
+    >
+    > y\[i\] \~ dbin(p.eff\[i\], T)
+    >
+    > }
+
+<!-- -->
+
+-   If there are individual covariates that may affect detection probability (ex: body size), then adjust detection probability accordingly
+
+> omega \~ dunif(0,1)
+>
+> for (j in 1:T) {
+>
+> mean.p\[j\] \~ dunif(0,1) \# mean detection prob of population per sampling event
+>
+> alpha\[j\] \<- log(mean.p\[j\] / (1-mean.p\[j\])) \# log transformed mean detection prob
+>
+> }
+>
+> beta \~ dnorm(0, 0.01) \# coefficient body size effect
+>
+> mu.size \~ dnorm(0, 0.01) \# mean body size over all species
+>
+> sd.size \~ dunif(0, prior.sd.upper) \# sd mean body size over all species; set upper bound as data
+>
+> tau.size \<- 1/pow(sd.size,2) \# transformed body size over all species, log transformed
+>
+> for (i in 1:M) {
+>
+> z\[i\] \~ dbern(omega)
+>
+> size\[i\] \~ dnorm(mu.size, tau.size) \# normal distribution of body size
+>
+> for (j in 1:T) {
+>
+> lp\[i,j\] \<- alpha\[j\] + beta \* size\[i\] \# model of covariates to log transformed detection probability
+>
+> p\[i,j\] \<- 1 / (1 + exp(-lp\[i,j\])) \# un-logged transformed detection probability
+>
+> p.eff \<- z\[i\] \* p\[i,j\]
+>
+> y\[i,j\] \~ dbern(p.eff\[i,j\])
+>
+> }}
+
+------------------------------------------------------------------------
+
+## Spatial Capture-Recapture
+
+In standard capture-recapture models, individuals only get encountered once per survey occasion. But in spatial capture-recapture models, they may be **encountered multiple times**. Individuals with home ranges will have **spatial relationships to the distribution of traps**, and this may create correlations in the frequency and location of their encounters/detections. Different distributions will be needed to model this phenomenon based on the type of observation process (i.e. poisson if individuals may get encountered multiple times in multiple traps per sampling occasion, or binomial if individuals get encountered only once per trap but maybe multiple traps per occasion)
+
+This can be accounted for in spatial capture-recapture models, when each individual has a **capture location (i.e. coordinates)** associated with it, and adding an individual random effect that is an individual's "**activity center**." These activity centers are treated as unobserved or latent variables. The bayesian process involves **data augmentation** to account for individuals never detected.
+
+### Model Types
+
+-   **Distance Sampling Model**: hierarchical model that estimates underlying true abundance N at each site using poisson/negative binomial distribution, while simultaneously modeling observation/detection process, often using binomial distribution
+
+-   **Uniform Search Intensity over Prescribed Area:** a search is repeated x times to yield spatial encounter histories on n individuals
+
+-   **Array/grid trap protocol**: traps/detection methods are set up in a regular array, and activity centers get estimated within the array
+
+### **How are parameters estimated (array)?**
+
+-   **Closed population spatial capture-recapture**
+
+1\) Augment data set with all zero encounter histories
+
+2\) Set the priors
+
+> sigma \~ dunif(0,10) *\# spatial scale parameter (i.e. how does distance effect things; units of kms etc)*
+>
+> lam0 \~ dunif(0,5) *\# baseline encounter rate; if y = binomial data this would be detection probability*
+>
+> psi \~ dbeta(1,1) *\# inclusion probability (i.e. real or fake extra augmented individual)*
+
+3\) Set activity center latent variable and distance function
+
+> for (i in 1:M) { *\# M = number of individuals*
+>
+> z\[i\] \~ dbern(psi) *\# individual's inclusion parameter*
+>
+> s\[i,1\] \~ dunif(xlim\[1\], xlim\[2\]) *\# activity center x coord*
+>
+> s\[i,2\] \~ dunif(ylim\[1\], ylim\[2\]) *\# activity center y coord*
+>
+> dist\[i,1:J\] \<- (s\[i,1\] - X\[1:J,1\])\^2 + (s\[i,2\] - X\[1:J,2\])\^2 *\# distance from x and y coordinates of activity center to capture coordinates (X) of all traps (J)*
+>
+> lam\[i,1:J\] \<- exp(-dist\[i,1:J\] / (2 \* sigma\^2)) \* z\[i\] *\# Adjusted encounter probability = inclusion parameter multiplied by distances from the activity center of a individual; the function determining this is declining with distance, and could be in theory governed by detection parameters*
+>
+> }
+
+4.  Set Model Structure/Likelihood
+
+> for (j in 1:J) { *\# J = number of traps*
+>
+> bigLambda\[j\] \<- lam0 \* sum(lam\[1:M,j\]) *\# baseline encounter rate times per trap adjustments for activity centers*
+>
+> for (k in 1:K) { *\# K = number of capture occasions*
+>
+> n\[j,k\] \~ dpois(bigLambda\[j\]) *\# observed count per occasion per trap is poisson distribution based on true encounter rate corrected for spatially inflated encounters*
+>
+> }}
+>
+> N \<- sum(z\[1:M\]) *\# population size = sum of true number of individuals in the survey area*
+>
+> }
+
+-   **Open population spatial capture-recapture models**
+
+Must account for recruitment and/or extirpation.
+
+(example assumes maximum of one encounter per trap per day for a individual)
+
+1\) Augment data set with all zero encounter histories
+
+2\) Set priors
+
+```         
+nimbleCode({
+  sigma ~ dunif(0, 10) # scale factor
+  sigma2 <- sigma * sigma
+  lam0 ~ dunif(0, 5) # encounter rate
+  phi ~ dunif(0, 1) # survival
+  
+  for(t in 1:T){ # T = 10 years
+    gamma[t] ~ dunif(0, 1) # recruitment
+  }
+```
+
+3\) Set activity center latent variable and distance function
+
+```         
+for (i in 1:M){ # loop over M individuals (includes the augmented data)
+    ncaps[i] <- sum(z[i,1:T]) # total number of individuals captured per sampling event...calculated based on inclusion factor, which varies per sampling event/year/etc
+    alive[i] <- 1 - equals(ncaps[i],0) # was individual ever alive
+    z[i,1] ~ dbin(gamma[1], 1) # first instance of included in population (based on recruitment per time frame)
+    SX[i] ~ dunif(xl, xu) # set priors for the X and Y coordinates of each individual
+    SY[i] ~ dunif(yl, yu)
+    for(j in 1:J) { # loop over all traps of that year
+      D2[i,j] <- pow(SX[i] - trapmat[j,1], 2) + pow(SY[i] - trapmat[j,2], 2) # distances of activity centers to traps
+      g[i,j] <- lam0 * exp(-D2[i,j] / (2 * sigma2)) # function describing base encounter rate reduction as function of distance
+      pmean[i,j] <- 1 - exp(-g[i,j]) # encounter probabilty (converts the encounter rates as counts to encounter probability)
+```
+
+4\) Set Model Structure/Likelihood
+
+```         
+for (t in 1:T){
+      tmp[t,i,j] <- z[i,t] * pmean[i,j] # probability of alive ad encountered
+      y[t,i,j] ~ dbin(tmp[t,i,j], K) # K is the number of days a trap was operational
+      }
+    }
+
+# Link z to recruitment
+a[i,1] <- (1 - z[i,1]) # was individual not present = 1
+  a[i,2] <- (1-z[i,1]) * (1-z[i,2]) # was individual not present both occasions 1*1
+  a[i,3] <- (1-z[i,1]) * (1-z[i,2]) * (1-z[i,3]) 
+  a[i,4] <- (1-z[i,1]) * (1-z[i,2]) * (1-z[i,3]) * (1-z[i,4]) 
+
+  gammatmp[i,2] <- gamma[2] * a[i,1] # individual not alive * probability of recruitment (per occasion)
+  mu[i,2] <- (phi * z[i,1]) + gammatmp[i,2] # survival probability plus probability of recruitment if wasn't alive
+  z[i,2] ~ dbern(mu[i,2]) # true state = function of survival + recruitment
+  
+  gammatmp[i,3] <- gamma[3] * a[i,2]
+  mu[i,3] <- (phi * z[i,2]) + gammatmp[i,3]
+  z[i,3] ~ dbern(mu[i,3])
+
+  gammatmp[i,4] <- gamma[4] * a[i,3]
+  mu[i,4] <- (phi * z[i,3]) + gammatmp[i,4]
+  z[i,4] ~ dbern(mu[i,4])
+
+  gammatmp[i,5] <- gamma[5] * a[i,4]
+  mu[i,5] <- (phi * z[i,4]) + gammatmp[i,5]
+  z[i,5] ~ dbern(mu[i,5])
+```
+
+5\) Calc derived parameters
+
+```         
+  
+  R[i,1] <- z[i,1]
+  R[i,2] <- (1 - z[i,1]) * z[i,2] # was individual not alive but alive now = 1 (i.e. recruitment sampling event 2)
+  R[i,3] <- (1 - z[i,1]) * (1 - z[i,2]) * z[i,3]
+  R[i,4] <- (1 - z[i,1]) * (1 - z[i,2]) * (1 - z[i,3]) * z[i,4]
+  R[i,5] <- (1 - z[i,1]) * (1 - z[i,2]) * (1 - z[i,3]) * (1 - z[i,4]) * z[i,5]
+  }
+  
+  N1 <- sum(z[1:M,1]) # population size sampling event i
+  N2 <- sum(z[1:M,2])
+  N3 <- sum(z[1:M,3])
+  N4 <- sum(z[1:M,4])
+  N5 <- sum(z[1:M,5])
+  Nalive <- sum(alive[1:M])
+  
+  R1 <- sum(R[1:M,1]) # recruitment sampling event i
+  R2 <- sum(R[1:M,2])
+  R3 <- sum(R[1:M,3])
+  R4 <- sum(R[1:M,4])
+  R5 <- sum(R[1:M,5])
+})
+```

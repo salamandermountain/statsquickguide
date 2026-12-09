@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Single Population Abundance Models – Quick Guide to Statistics</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-c1fac2584b48ed01fb6e278e36375074.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./singlepopulationabundance.html">Single Population Abundance Modeling</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Quick Guide to Statistics</a> 
+    </div>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Hierarchical Models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Hierarchical Modeling</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./frequentist.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Frequentist Statistics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./bayesian.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bayesian Statistics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ecologicalorganizationallevels.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ecological Organizational Levels</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./modeltypesoverview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Model Type Overview</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./occupancy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Occupancy Modeling</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./singlepopulationabundance.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Single Population Abundance Modeling</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./survival.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Survival Modeling</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./multistatemodels.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Multistate Modeling</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./jollysebermodels.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Jolly Seber Models</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./integratedpopulationmodels.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Integrated Population Models</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#a-note-on-probability-distributions" id="toc-a-note-on-probability-distributions" class="nav-link active" data-scroll-target="#a-note-on-probability-distributions">A Note on Probability Distributions</a></li>
+  <li><a href="#model-types" id="toc-model-types" class="nav-link" data-scroll-target="#model-types">Model Types</a></li>
+  <li><a href="#spatial-capture-recapture" id="toc-spatial-capture-recapture" class="nav-link" data-scroll-target="#spatial-capture-recapture">Spatial Capture-Recapture</a>
+  <ul class="collapse">
+  <li><a href="#model-types-1" id="toc-model-types-1" class="nav-link" data-scroll-target="#model-types-1">Model Types</a></li>
+  <li><a href="#how-are-parameters-estimated-array" id="toc-how-are-parameters-estimated-array" class="nav-link" data-scroll-target="#how-are-parameters-estimated-array"><strong>How are parameters estimated (array)?</strong></a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Single Population Abundance Models</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="a-note-on-probability-distributions" class="level3">
+<h3 class="anchored" data-anchor-id="a-note-on-probability-distributions">A Note on Probability Distributions</h3>
+<p>The <strong>Binomial distribution</strong> or the <strong>Poisson distribution</strong> (and/or Negative Binomial, which is just Poisson allowing for overdispersion) may be used for abundance modeling.</p>
+<p><strong>Binomial distribution</strong>s imagine the population as a fixed number of individuals, with each individual’s detection as a success (observed, 1) or non-success (unobserved, 0). This is particularly useful in modeling the observation process, since the number of individuals that can be observed maxes out as the number of individuals in the state process.</p>
+<p>The <strong>Poisson distribution</strong> instead imagines each count as unbounded over positive integers. (Might be mistating this, but) It envisions populations instead as encounter rates, where each individual could be detected an infinite number of times. (i.e.&nbsp;Encounter rates: 5 animals were detected once, 6 animals were detected 10 times, 7 animals were detected 4 times, etc)</p>
+<ul>
+<li>When n (population/sample size) is very high, and p (detection rate) is very low, the binomial distribution converges on the Poisson distribution</li>
+</ul>
+<p>The <strong>Negative Binomial Distribution</strong> allows for overdispersion in encounter frequencies, such as when detections are non-independent (i.e.&nbsp;social grouping animals)</p>
+<hr>
+</section>
+<section id="model-types" class="level3">
+<h3 class="anchored" data-anchor-id="model-types">Model Types</h3>
+<p><strong>N-Mixture Model</strong>: hierarchical model that estimates underlying true abundance N at each site using poisson/negative binomial distribution, while simultaneously modeling observation/detection process, often using binomial distribution. It could also be considered a “metapopulation” model, since it is based on repeated counts across multiple sites.</p>
+<ul>
+<li><p><strong>Process Model</strong>: true abundance/count per site ~ Poisson(lambda per site) (or Negative Binomial Distribution)</p></li>
+<li><p><strong>Observation Model</strong>: observed abundance/count per site ~ Binomial(true abundance count per site, detection probability per individual)</p></li>
+<li><p><strong>Y-Data (Response)</strong>: Individual counts of a species, with repeated sample events across several sites</p></li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Site</th>
+<th>Sample 1</th>
+<th>Sample 2</th>
+<th>Sample 3</th>
+<th>Sample 4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Site 1</td>
+<td>9</td>
+<td>7</td>
+<td>10</td>
+<td>9</td>
+</tr>
+<tr class="even">
+<td>Site 2</td>
+<td>3</td>
+<td>5</td>
+<td>5</td>
+<td>9</td>
+</tr>
+<tr class="odd">
+<td>Site 3</td>
+<td>23</td>
+<td>14</td>
+<td>15</td>
+<td>29</td>
+</tr>
+<tr class="even">
+<td>Site 4</td>
+<td>0</td>
+<td>1</td>
+<td>5</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>Site 5</td>
+<td>1</td>
+<td>9</td>
+<td>11</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p><strong>Assumptions</strong>:</p>
+<ul>
+<li><p>Closed population (no BIDE), and individuals only detected at one site/sample unit</p>
+<ul>
+<li>If a population is open, the sampling must be repeated over a fine enough scale that the population can be assumed to be closed, and different parameters must be estimated across the units for which the population might change (across seasons, or even per day in the case of short-lived organisms like butterflies)</li>
+</ul></li>
+<li><p>Independent detection of individuals</p></li>
+<li><p>Detection probability is equal across all individuals</p></li>
+<li><p>No false positives or double counts</p></li>
+</ul></li>
+</ul>
+<section id="how-are-parameters-estimated" class="level4">
+<h4 class="anchored" data-anchor-id="how-are-parameters-estimated"><strong>How are parameters estimated?</strong></h4>
+<p>1) Create regression models for abundance per site (N<sub>i</sub>) and observed abundance per site per sampling event (y<sub>i,j</sub>)</p>
+<ul>
+<li><p>log(Lambda<sub>i</sub>) = beta0 + beta1 * x1 + beta2 * x2</p>
+<p>logit(p<sub>i,j</sub>) = alpha0 + alpha1 * x1 + alpha2 * x2</p></li>
+<li><p>Set the probability distributions of the “true” and observed abundances</p>
+<ul>
+<li><p>“True” Abundance (unobserved)</p>
+<ul>
+<li>N<sub>i</sub> ~ Poisson(Lambda<sub>i</sub>) (or Neg Bin)</li>
+</ul></li>
+<li><p>Observed Abundance</p>
+<ul>
+<li>y<sub>i,j</sub> ~ Bin(N<sub>i</sub>, p<sub>i,j</sub>) (possibly zero-inflated)</li>
+</ul></li>
+</ul></li>
+<li><p>Link regression to true and observed abundances</p>
+<ul>
+<li><p>i = number of sites (rows)</p></li>
+<li><p>j = number of sampling events (columns)</p></li>
+<li><p>N<sub>i</sub> = unobserved true abundance, must be initialized (usually greater than or equal to max observed count at each site)</p></li>
+<li><p>y<sub>i,j</sub> = observed abundance, provided by data</p></li>
+<li><p>Assign a lambda to each site and a p to each site/sampling event combo</p>
+<ul>
+<li><p>log(Lambda[i]) = beta0 + beta1 * x1 + beta2 * x2</p></li>
+<li><p>logit(p[i,j]) = alpha0 + alpha1 * x1 + alpha2 * x2</p></li>
+</ul></li>
+<li><p>Calculate true abundance, and then observed abundance, based on N<sub>i</sub> and p estimates</p>
+<blockquote class="blockquote">
+<p>for i in (1:nSite) {</p>
+<p>N[i] ~ dpois(Lambda[i])</p>
+<p>}</p>
+</blockquote>
+<ul>
+<li>true abundance = probability of abundance at given site, which could be any number so it’s a function of <strong>lambda</strong> in a <strong>poisson distribution</strong>, which is unbounded</li>
+</ul>
+<blockquote class="blockquote">
+<p>for (i in 1:nSite) {</p>
+<p>for (j in 1:nSamplingEvent) {</p>
+<p>y[i, j] ~ dbin(N[i], p[i, j])</p>
+<p>}}</p>
+</blockquote>
+<ul>
+<li>observed abundance = true abundance of site * detection probability per site/sampling event</li>
+<li>Observed abundance is <strong>binomially distributed</strong>, since it’s assumed there is a fixed number of individuals in the population that it’s even possible to observe, and that fixed number is N<sub>i</sub></li>
+</ul></li>
+</ul></li>
+<li><p>MLE used to estimate relevant parameters (may be frequentist or bayesian methods)</p>
+<ul>
+<li>likelihood is joint probability of all individual detection/nondetections, over all capture histories</li>
+</ul></li>
+<li><p>Zero-Inflated Models add a hierarchical layer, binary dividing sites into suitable and unsuitable. Abundance is then only modeled on a poisson (or negative binomial) distribution for suitable sites. Random effects may also soak up enough overdispersion such that zero-inflation is unneccesary</p>
+<ul>
+<li><p>Level 1: Suitability</p>
+<ul>
+<li><p>z<sub>i</sub> ~ Bernoulli(omega)</p>
+<blockquote class="blockquote">
+<p><strong><em># Prior</em></strong></p>
+<p>omega ~ dunif(0,1)</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong><em># Start of Model</em></strong></p>
+<p>for (i in 1:R) { <em># Loop over R sites</em></p>
+<p>z[i] ~ dbern(omega)</p>
+</blockquote></li>
+</ul></li>
+<li><p>Level 2: Realized Abundance</p>
+<ul>
+<li><p>N<sub>i,k</sub> | z<sub>i</sub> ~ Poisson(z<sub>i</sub> * lambda<sub>k</sub>)</p>
+<blockquote class="blockquote">
+<p><strong><em># Prior</em></strong></p>
+<p>for (k in 1:7) {</p>
+<p>alpha.lam[k] ~ dnorm(0, 0.01)</p>
+<p>p[k] ~ dunif(0,1)</p>
+<p>}</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong><em># Continuation of Model</em></strong></p>
+<p>for (k in 1:7) { <em># Loop over days (i.e.&nbsp;population closure only true per day, and population open across days)</em></p>
+<p>N[i,k] ~ dpois(lam.eff[i,k]) <em># Latent state abundance</em></p>
+<p>lam.eff[i,k] &lt;- z[i] * lambda[i,k]</p>
+<p>log(lambda[i,k]) &lt;- alpha.lam[k]</p>
+</blockquote></li>
+</ul></li>
+<li><p>Level 3: Observed Count</p>
+<ul>
+<li><p>y<sub>i,j,k</sub> | N<sub>i,k</sub> ~ Binomial(N<sub>i,k</sub>, p<sub>i,j,k</sub>)</p>
+<blockquote class="blockquote">
+<p><strong><em># Continuation of Model</em></strong></p>
+<p>for (j in 1:T) { <em># Loop over temporal replicates (i.e.&nbsp;multiple temporal replicates within one day)</em></p>
+<p>y[i,j,k] ~ dbin(p[k], N[i,k]</p>
+<p>} # j } # k } # i</p>
+</blockquote></li>
+</ul></li>
+</ul></li>
+</ul>
+<hr>
+<p><strong>Capture-Recapture Model</strong>: hierarchical model that estimates underlying true abundance N at each site, while simultaneously modeling observation/detection process, using data obtained from <em>individually identifiable animals</em> that have been recaptured.</p>
+<p>These models may be <strong>spatial</strong> (covering a specific, delineated area and accounting for spatial autocorrelation) or <strong>nonspatial</strong> (assume entire area is delimited and do not account for spatial autocorrelation).</p>
+<p>When used to estimate abundance for a <strong>single population</strong>, then only <strong>detection probability p</strong> can be affected by fixed or random effects, since there is no comparison of different abundances</p>
+<ul>
+<li><strong>Y-Data (Response)</strong>: Capture histories for individuals</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Site</th>
+<th>Sample 1</th>
+<th>Sample 2</th>
+<th>Sample 3</th>
+<th>Sample 4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Individual 1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Individual 2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>Individual 3</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>Individual 4</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>Individual 5</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p><strong>Assumptions</strong>:</p>
+<ul>
+<li><p>Individually identifiable units (individuals for population size, sites for occupied patches, etc)</p></li>
+<li><p>Closed population (no BIDE), and individuals only detected at one site/sample unit</p></li>
+<li><p>Independent detection of individuals</p></li>
+<li><p>No false positives</p></li>
+</ul></li>
+</ul>
+</section>
+<section id="how-are-parameters-estimated-1" class="level4">
+<h4 class="anchored" data-anchor-id="how-are-parameters-estimated-1"><strong>How are parameters estimated?</strong></h4>
+<ul>
+<li><p>Account for individuals that were never detected on the survey</p>
+<ul>
+<li>Augment the data with M individuals that have a detection history of only zeros. M can be any number, but must be a larger number than the (hypothesized) true abundance, N
+<ul>
+<li>If M is too small, the posterior estimates of N will look cut off/truncated on the right</li>
+<li>Essentially turns the abundance model into a zero-inflated occupancy model</li>
+</ul></li>
+</ul></li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Site</th>
+<th>Sample 1</th>
+<th>Sample 2</th>
+<th>Sample 3</th>
+<th>Sample 4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ind 1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Ind 2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>Ind 3</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>Ind 4</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>Ind 5</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Ind 6</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Ind 7</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Ind 8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Ind 9</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p>Create a random variable “indicator variable” that says whether or not an individual is a “real” individual of the population. Set an distribution for this indicator based on the “inclusion probability” (i.e.&nbsp;what proportion of individuals are included (i.e.&nbsp;real)?)</p>
+<ul>
+<li><p>i = individual</p></li>
+<li><p>omega = inclusion probability</p></li>
+<li><p>N = M*omega</p>
+<blockquote class="blockquote">
+<p>omega ~ uniform(0,1) <em># Prior</em></p>
+<p>z[i] = dbern(omega)</p>
+</blockquote></li>
+</ul></li>
+<li><p>Calculate the likelihood that an individual is included, accounting for detection probability</p>
+<blockquote class="blockquote">
+<p>model {</p>
+<p>for (i in 1:M) {</p>
+<p>z[i] ~ dbern(omega)</p>
+<p>for (j in 1:nSamplingEvents) {</p>
+<p>yAugmented[i,j] ~ dbern(p.eff[i,j])</p>
+<p>p.eff[i,j] &lt;- z[i] * p # Individuals can only be detected if indicator = 1</p>
+<p>}}</p>
+</blockquote></li>
+<li><p>Calculate true N by summing over the indicator variables (z)</p>
+<blockquote class="blockquote">
+<p>N &lt;- sum(z[])</p>
+<p>}</p>
+</blockquote></li>
+<li><p>If time-effects are included (i.e.&nbsp;detection probability can vary with sampling event), then modify model to p into a random variable</p>
+<blockquote class="blockquote">
+<p>for (i in 1:T) {</p>
+<p>p[i] ~ dunif(0,1)</p>
+<p>}</p>
+</blockquote>
+<blockquote class="blockquote">
+<p>for (j in 1:nSamplingEvents) {</p>
+<p>yAugmented[i,j] ~ dbern(p.eff[i,j])</p>
+<p>p.eff[i,j] &lt;- z[i] * p[j]</p>
+</blockquote></li>
+<li><p>If there are memory or behavioral effects (i.e.&nbsp;trap happiness) then separate detection/capture probability into separate numbers corresponding to relevant behaviors</p></li>
+<li><p>Example, under a limited trap happiness scenario:</p></li>
+</ul>
+<blockquote class="blockquote">
+<p>omega ~ dunif(0,1)</p>
+<p>p ~ dunif(0,1) # Capture probability when not caught at t-1</p>
+<p>c ~ dunif(0,1) # Capture probability when caught at t-1</p>
+<p>for (i in 1:M) {</p>
+<p>z[i] ~ dbern(omega)</p>
+<p>#First Occasion</p>
+<p>yAug[i,1] ~ dbern(p.eff[i,1])</p>
+<p>p.eff[i,1] &lt;- z[i] * p</p>
+<p>#All Subsequent Occasions</p>
+<p>for (j in 2:T) {</p>
+<p>yAugmented[i,j] ~ dbern(p.eff[i,j])</p>
+<p>p.eff[i,j] &lt;- z[i] * ( <em>(1 - yAug[i, (j-1)])</em> * p + <em>yAug[i, (j-1)]</em> * c )</p>
+<p>}} # If not caught in last survey, use p, but if caught in last survey then use c</p>
+</blockquote>
+<ul>
+<li><p>If there are individual random effects that give individuals their own detection probabilities that can’t be characterized by covariates, then adjust detection probability accordingly. There are many methods to do this.</p>
+<ul>
+<li>Example of one method: individual heterogeneity modeled as random noise around a mean on a logit-transformed scale (using normal distribution)</li>
+</ul>
+<blockquote class="blockquote">
+<p>model {</p>
+<p>omega ~ dunif(0,1)</p>
+<p>mean.p ~ dunif(0,1) <em># average detection prob of population</em></p>
+<p>mean.lp &lt;- logit(mean.p) <em># logit scale of avg detection prob of population</em></p>
+<p>sd ~ dunif(0,5) <em># sd of detection prob of population (logit scale)</em></p>
+<p>tau ~ 1/(sd*sd) <em># sd of detection prob of population (transform to normal distribution scale)</em></p>
+<p>for (i in 1:M) {</p>
+<p>z[i] ~ dbern(omega)</p>
+<p>eps[i] ~ dnorm(mean.lp, tau)</p>
+<p>logit(p[i]) &lt;- eps[i]</p>
+<p>p.eff[i] &lt;- z[i] * p[i]</p>
+<p>y[i] ~ dbin(p.eff[i], T)</p>
+<p>}</p>
+</blockquote></li>
+</ul>
+<!-- -->
+<ul>
+<li>If there are individual covariates that may affect detection probability (ex: body size), then adjust detection probability accordingly</li>
+</ul>
+<blockquote class="blockquote">
+<p>omega ~ dunif(0,1)</p>
+<p>for (j in 1:T) {</p>
+<p>mean.p[j] ~ dunif(0,1) # mean detection prob of population per sampling event</p>
+<p>alpha[j] &lt;- log(mean.p[j] / (1-mean.p[j])) # log transformed mean detection prob</p>
+<p>}</p>
+<p>beta ~ dnorm(0, 0.01) # coefficient body size effect</p>
+<p>mu.size ~ dnorm(0, 0.01) # mean body size over all species</p>
+<p>sd.size ~ dunif(0, prior.sd.upper) # sd mean body size over all species; set upper bound as data</p>
+<p>tau.size &lt;- 1/pow(sd.size,2) # transformed body size over all species, log transformed</p>
+<p>for (i in 1:M) {</p>
+<p>z[i] ~ dbern(omega)</p>
+<p>size[i] ~ dnorm(mu.size, tau.size) # normal distribution of body size</p>
+<p>for (j in 1:T) {</p>
+<p>lp[i,j] &lt;- alpha[j] + beta * size[i] # model of covariates to log transformed detection probability</p>
+<p>p[i,j] &lt;- 1 / (1 + exp(-lp[i,j])) # un-logged transformed detection probability</p>
+<p>p.eff &lt;- z[i] * p[i,j]</p>
+<p>y[i,j] ~ dbern(p.eff[i,j])</p>
+<p>}}</p>
+</blockquote>
+<hr>
+</section>
+</section>
+<section id="spatial-capture-recapture" class="level2">
+<h2 class="anchored" data-anchor-id="spatial-capture-recapture">Spatial Capture-Recapture</h2>
+<p>In standard capture-recapture models, individuals only get encountered once per survey occasion. But in spatial capture-recapture models, they may be <strong>encountered multiple times</strong>. Individuals with home ranges will have <strong>spatial relationships to the distribution of traps</strong>, and this may create correlations in the frequency and location of their encounters/detections. Different distributions will be needed to model this phenomenon based on the type of observation process (i.e.&nbsp;poisson if individuals may get encountered multiple times in multiple traps per sampling occasion, or binomial if individuals get encountered only once per trap but maybe multiple traps per occasion)</p>
+<p>This can be accounted for in spatial capture-recapture models, when each individual has a <strong>capture location (i.e.&nbsp;coordinates)</strong> associated with it, and adding an individual random effect that is an individual’s “<strong>activity center</strong>.” These activity centers are treated as unobserved or latent variables. The bayesian process involves <strong>data augmentation</strong> to account for individuals never detected.</p>
+<section id="model-types-1" class="level3">
+<h3 class="anchored" data-anchor-id="model-types-1">Model Types</h3>
+<ul>
+<li><p><strong>Distance Sampling Model</strong>: hierarchical model that estimates underlying true abundance N at each site using poisson/negative binomial distribution, while simultaneously modeling observation/detection process, often using binomial distribution</p></li>
+<li><p><strong>Uniform Search Intensity over Prescribed Area:</strong> a search is repeated x times to yield spatial encounter histories on n individuals</p></li>
+<li><p><strong>Array/grid trap protocol</strong>: traps/detection methods are set up in a regular array, and activity centers get estimated within the array</p></li>
+</ul>
+</section>
+<section id="how-are-parameters-estimated-array" class="level3">
+<h3 class="anchored" data-anchor-id="how-are-parameters-estimated-array"><strong>How are parameters estimated (array)?</strong></h3>
+<ul>
+<li><strong>Closed population spatial capture-recapture</strong></li>
+</ul>
+<p>1) Augment data set with all zero encounter histories</p>
+<p>2) Set the priors</p>
+<blockquote class="blockquote">
+<p>sigma ~ dunif(0,10) <em># spatial scale parameter (i.e.&nbsp;how does distance effect things; units of kms etc)</em></p>
+<p>lam0 ~ dunif(0,5) <em># baseline encounter rate; if y = binomial data this would be detection probability</em></p>
+<p>psi ~ dbeta(1,1) <em># inclusion probability (i.e.&nbsp;real or fake extra augmented individual)</em></p>
+</blockquote>
+<p>3) Set activity center latent variable and distance function</p>
+<blockquote class="blockquote">
+<p>for (i in 1:M) { <em># M = number of individuals</em></p>
+<p>z[i] ~ dbern(psi) <em># individual’s inclusion parameter</em></p>
+<p>s[i,1] ~ dunif(xlim[1], xlim[2]) <em># activity center x coord</em></p>
+<p>s[i,2] ~ dunif(ylim[1], ylim[2]) <em># activity center y coord</em></p>
+<p>dist[i,1:J] &lt;- (s[i,1] - X[1:J,1])^2 + (s[i,2] - X[1:J,2])^2 <em># distance from x and y coordinates of activity center to capture coordinates (X) of all traps (J)</em></p>
+<p>lam[i,1:J] &lt;- exp(-dist[i,1:J] / (2 * sigma^2)) * z[i] <em># Adjusted encounter probability = inclusion parameter multiplied by distances from the activity center of a individual; the function determining this is declining with distance, and could be in theory governed by detection parameters</em></p>
+<p>}</p>
+</blockquote>
+<ol start="4" type="1">
+<li>Set Model Structure/Likelihood</li>
+</ol>
+<blockquote class="blockquote">
+<p>for (j in 1:J) { <em># J = number of traps</em></p>
+<p>bigLambda[j] &lt;- lam0 * sum(lam[1:M,j]) <em># baseline encounter rate times per trap adjustments for activity centers</em></p>
+<p>for (k in 1:K) { <em># K = number of capture occasions</em></p>
+<p>n[j,k] ~ dpois(bigLambda[j]) <em># observed count per occasion per trap is poisson distribution based on true encounter rate corrected for spatially inflated encounters</em></p>
+<p>}}</p>
+<p>N &lt;- sum(z[1:M]) <em># population size = sum of true number of individuals in the survey area</em></p>
+<p>}</p>
+</blockquote>
+<ul>
+<li><strong>Open population spatial capture-recapture models</strong></li>
+</ul>
+<p>Must account for recruitment and/or extirpation.</p>
+<p>(example assumes maximum of one encounter per trap per day for a individual)</p>
+<p>1) Augment data set with all zero encounter histories</p>
+<p>2) Set priors</p>
+<pre><code>nimbleCode({
+  sigma ~ dunif(0, 10) # scale factor
+  sigma2 &lt;- sigma * sigma
+  lam0 ~ dunif(0, 5) # encounter rate
+  phi ~ dunif(0, 1) # survival
+  
+  for(t in 1:T){ # T = 10 years
+    gamma[t] ~ dunif(0, 1) # recruitment
+  }</code></pre>
+<p>3) Set activity center latent variable and distance function</p>
+<pre><code>for (i in 1:M){ # loop over M individuals (includes the augmented data)
+    ncaps[i] &lt;- sum(z[i,1:T]) # total number of individuals captured per sampling event...calculated based on inclusion factor, which varies per sampling event/year/etc
+    alive[i] &lt;- 1 - equals(ncaps[i],0) # was individual ever alive
+    z[i,1] ~ dbin(gamma[1], 1) # first instance of included in population (based on recruitment per time frame)
+    SX[i] ~ dunif(xl, xu) # set priors for the X and Y coordinates of each individual
+    SY[i] ~ dunif(yl, yu)
+    for(j in 1:J) { # loop over all traps of that year
+      D2[i,j] &lt;- pow(SX[i] - trapmat[j,1], 2) + pow(SY[i] - trapmat[j,2], 2) # distances of activity centers to traps
+      g[i,j] &lt;- lam0 * exp(-D2[i,j] / (2 * sigma2)) # function describing base encounter rate reduction as function of distance
+      pmean[i,j] &lt;- 1 - exp(-g[i,j]) # encounter probabilty (converts the encounter rates as counts to encounter probability)</code></pre>
+<p>4) Set Model Structure/Likelihood</p>
+<pre><code>for (t in 1:T){
+      tmp[t,i,j] &lt;- z[i,t] * pmean[i,j] # probability of alive ad encountered
+      y[t,i,j] ~ dbin(tmp[t,i,j], K) # K is the number of days a trap was operational
+      }
+    }
+
+# Link z to recruitment
+a[i,1] &lt;- (1 - z[i,1]) # was individual not present = 1
+  a[i,2] &lt;- (1-z[i,1]) * (1-z[i,2]) # was individual not present both occasions 1*1
+  a[i,3] &lt;- (1-z[i,1]) * (1-z[i,2]) * (1-z[i,3]) 
+  a[i,4] &lt;- (1-z[i,1]) * (1-z[i,2]) * (1-z[i,3]) * (1-z[i,4]) 
+
+  gammatmp[i,2] &lt;- gamma[2] * a[i,1] # individual not alive * probability of recruitment (per occasion)
+  mu[i,2] &lt;- (phi * z[i,1]) + gammatmp[i,2] # survival probability plus probability of recruitment if wasn't alive
+  z[i,2] ~ dbern(mu[i,2]) # true state = function of survival + recruitment
+  
+  gammatmp[i,3] &lt;- gamma[3] * a[i,2]
+  mu[i,3] &lt;- (phi * z[i,2]) + gammatmp[i,3]
+  z[i,3] ~ dbern(mu[i,3])
+
+  gammatmp[i,4] &lt;- gamma[4] * a[i,3]
+  mu[i,4] &lt;- (phi * z[i,3]) + gammatmp[i,4]
+  z[i,4] ~ dbern(mu[i,4])
+
+  gammatmp[i,5] &lt;- gamma[5] * a[i,4]
+  mu[i,5] &lt;- (phi * z[i,4]) + gammatmp[i,5]
+  z[i,5] ~ dbern(mu[i,5])</code></pre>
+<p>5) Calc derived parameters</p>
+<pre><code>  
+  R[i,1] &lt;- z[i,1]
+  R[i,2] &lt;- (1 - z[i,1]) * z[i,2] # was individual not alive but alive now = 1 (i.e. recruitment sampling event 2)
+  R[i,3] &lt;- (1 - z[i,1]) * (1 - z[i,2]) * z[i,3]
+  R[i,4] &lt;- (1 - z[i,1]) * (1 - z[i,2]) * (1 - z[i,3]) * z[i,4]
+  R[i,5] &lt;- (1 - z[i,1]) * (1 - z[i,2]) * (1 - z[i,3]) * (1 - z[i,4]) * z[i,5]
+  }
+  
+  N1 &lt;- sum(z[1:M,1]) # population size sampling event i
+  N2 &lt;- sum(z[1:M,2])
+  N3 &lt;- sum(z[1:M,3])
+  N4 &lt;- sum(z[1:M,4])
+  N5 &lt;- sum(z[1:M,5])
+  Nalive &lt;- sum(alive[1:M])
+  
+  R1 &lt;- sum(R[1:M,1]) # recruitment sampling event i
+  R2 &lt;- sum(R[1:M,2])
+  R3 &lt;- sum(R[1:M,3])
+  R4 &lt;- sum(R[1:M,4])
+  R5 &lt;- sum(R[1:M,5])
+})</code></pre>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,473 @@
+---
+title: "Jolly Seber Models"
+---
+
+CJS models only examine data post first capture, but when first capture is also examined it may give info regarding **immigration**. Since these processes get accounted for, it can then also calculate population size and recruits per sampling event etc.
+
+Jolly Seber models are like CJS models, but can be expanded to calculate **population size** in addition to **survival**, using a technically ecologically meaningless parameter "**recruitment,**" which encompasses births and immigrations to the populaton.
+
+There are many ways to structure these models, but consistent across all of them is the use of **data augmentation** to represent individuals that weren't ever detected, as well as the fact that they only summarize **apparent survival**, rather than true survival, since there's no way to assess emigration.
+
+This functions since you can estimate survival and detection with capture-recapture data, and therefore by tying recruitment into these estimates you can also calculate recruitment. Once recruitment is known, you can back infer other parameters such as population size, since you don't need to map which specific individuals are "real," necessarily, just how many recruits were added as a single sum value. Once this per occasion overall sum is known, augmented individuals will randomly be assigned "alive" true states (note: not in the observed states/data). It doesn't matter which individuals they are assigned to, since the math would math the same regardless of how they got distributed.
+
+-   **Assumptions**:
+
+    -   Independent and random detection of individuals
+
+    -   No false positives
+
+    -   Instantaneous, regular re-sampling
+
+    -   All individuals have same capture probability, and capture and recapture probabilities = same
+
+------------------------------------------------------------------------
+
+## Restricted Dynamic Occupancy Model JS
+
+Individuals are in 3 possible states: "not yet entered the population," "alive," and "mortality." State transitions between each of the 3 states are controlled by two ecological processes: **survival** and **population entry** (via births or immigration).
+
+The full number of potential individuals are denoted by M, which is created by adding an arbitrarily large number of all 0 capture history fake individuals through **data augmentation**. M must be larger than the sum total of individuals ever in the population (including all recruited individuals across all sampling events). The probability at which an individual from M enters the population at time to is denoted with **y the "removal probability"** (since M is having individuals removed), and y increases over time since in theory all those individuals must enter the population. Removal probability is a mathematical construct, and not informative biologically, while true "entry probability" per occasion may be biologically interesting.
+
+Rather than assigning each individual within M as "real" or "not real" based on an inclusion parameter, this separates the calculation of individuals with "1"s in the data (i.e. captured individuals) and individuals with no "1"s in the data (i.e. not captured or not existing individuals. Individuals with 1s stay in based on their survival probability, while a lump sum of individuals with only 0s are included as a "lump sum" based on the removal/recruitment parameter.
+
+This is very similar to dynamic occupancy models, except recruitment isn't possible after death vs in occupancy models there is local colonization/extirpation).
+
+-   **Process Models**:
+
+    -   State of individual at first encounter (0/1) \~ Bernoulli(1 sampling event, removal probability)
+
+    -   True Survival (0/1) \~ Bernoulli(1 sampling event, survival probability(if z = 1) + recruitment probability (if z = 0))
+
+-   **Observation Model**: Apparent Survival \~ Bernoulli(1 true survival state, detection probability)
+
+-   **Y-Data (Response)**: Capture histories for individuals, augmented with an arbitrarily large number of uncaptured individuals
+
+**How are parameters estimated?**
+
+1.  Set priors for survival and detection probability
+
+    > mean.phi \~ dunif(0,1)
+    >
+    > mean.p \~ dunif(0,1)
+
+    > for (i in 1:M) {
+    >
+    > for (t in 1:(nOccasions-1)) {
+    >
+    > phi\[i,t\] \<- mean.phi
+    >
+    > }
+    >
+    > for (t in 1:nOccasions) {
+    >
+    > p\[i,t\] \<- mean.p
+    >
+    > }}
+    >
+    > for (t in 1:nOccasions) {
+    >
+    > gamma\[t\] \~ dunif(0,1)
+    >
+    > }
+
+2.  Set structure of model (and thus likelihood)
+
+    > for (i in 1:M) {
+    >
+    > *\# First occasion state process*
+    >
+    > z\[i,1\] \~ dbern(gamma\[1\]) *\# first observation only result of recruitment time t*
+    >
+    > *\# First occasion observation process*
+    >
+    > y\[i,1\] \~ dbern(z\[i,1\] \* p\[i,1\]) *\# observation distribution = product of true state and detection probability*
+    >
+    > *\# Subsequent occasions state process*
+    >
+    > for (t in 2:nOccasions) {
+    >
+    > q\[i,t-1\] \<- 1 - z\[i,t-1\] *\# Availability for Recruitment (i.e. not "alive" in z)*
+    >
+    > z\[i,t\] \~ dbern(phi\[i,t-1\] \* z\[i,t-1\] + gamma\[t\] \* prod(q\[i,1:(t-1)\]))
+    >
+    > *\# true state distribution based on survival probability \* true state, inflated with recruitment probability \* probabilities individual hasn't entered population yet across all past sampling occasions*
+    >
+    > *\# z is being assigned to all individuals, even augmented ones. So some "fake" individuals will be assigned "alive"*
+    >
+    > *\# Observation Process*
+    >
+    > y\[i,t\] \~ dbern(z\[i,t\] \* p\[i,t\])
+    >
+    > }}
+
+3.  Calculate Derived Parameters of interest
+
+> for (t in 1:(nOccasions-1)) {
+>
+> qgamma\[t\] \<- 1 - gamma\[t\] *\# probability of not having been recruited, per sampling event*
+>
+> }
+>
+> cprob\[1\] \<- gamma\[1\] *\# initial recruitment probability*
+>
+> for (t in 2:nOccasions-1)) {
+>
+> cprob\[t\] \<- gamma\[t\] \* prod(qgamma\[1:(t-1)\]) *\# probability of having been recruited, per occasion after first occasion*
+>
+> }
+>
+> psi \<- sum(cprob\[\]) *\# Inclusion probability (overall across M)*
+>
+> for (t in 1:(nOccasions-1)) {
+>
+> b\[t\] \<- cprob\[t\] / psi *\# Entry into population probability, per occasion; all entry probabilities (b) must sum to one, since by the end of all sampling events, all individuals must be in population*
+>
+> }
+>
+> for (i in 1:M) {
+>
+> recruit \[i,1\] \<- z\[i,1\] *\# recruits = only individuals alive at first sampling event*
+>
+> }
+>
+> for (t in 2:nOccasions) {
+>
+> recruit\[i,t\] \<- (1-z\[i,t-1\]) \* z\[i,t\] *\# recruits = if were previously not alive, but now are*
+>
+> }}
+>
+> for (t in 1:(nOccasions)) {
+>
+> N\[t\] \<- sum(z\[1:M,t\]) *\# actual population size, per occasion*
+>
+> B\[t\] \<- sum(recruit\[1:M,t) *\# number individuals entered population, per occasion*
+>
+> }
+>
+> for (i in 1:M) {
+>
+> nInd\[i\] \<- sum(z\[i,1:nOccasions\]) *\# sum all alive instances per individual*
+>
+> nAlive \<- 1 - equals(nInd\[i\],0) *\# if individual was never alive, equals 0 = true -\> give 1 (1-1 = 0), if individual was ever alive, equals 0 = false -\> give 0, (1-0 =1)*
+>
+> }
+>
+> Nsuper \<- sum(nAlive\[\]) *\# number individuals in superpopulation*
+>
+> }
+
+------------------------------------------------------------------------
+
+## Superpopulation Parameterization
+
+This is nearly identical to the dynamic occupancy formulation, but it uses actual **entry probabilities b~i~** rather than "removal probability" y, and an **inclusion parameter (psi)**. The entry probabilities The inclusion parameter psi determines a bernoulli distribution of the latent variable w, which is given to each individual and determines whether or not they were exposed to sampling (i.e. "real"). It just formalizes some of the features of the dynamic occupancy model.
+
+-   **Process Models**:
+
+    -   State of individual at first encounter (0/1) \~ Bernoulli(1 sampling event, conditional entry probability)
+
+    -   True Survival (0/1) \~ Bernoulli(1 sampling event, survival probability(if z = 1) + entry probability (if z = 0))
+
+-   **Observation Model**: Apparent Survival \~ Bernoulli(w~i~ (real/not real) \*1 true survival state, detection probability)
+
+-   **Y-Data (Response)**: Capture histories for individuals, augmented with an arbitrarily large number of uncaptured individuals
+
+**How are parameters estimated?**
+
+1.  Set priors for survival, and detection probability
+
+    > mean.phi \~ dunif(0,1)
+    >
+    > mean.p \~ dunif(0,1)
+
+    > for (i in 1:M) {
+    >
+    > for (t in 1:(nOccasions-1)) {
+    >
+    > phi\[i,t\] \<- mean.phi
+    >
+    > }
+    >
+    > for (t in 1:nOccasions) {
+    >
+    > p\[i,t\] \<- mean.p
+    >
+    > }}
+
+2.  Set priors for inclusion probability and entry probabilities
+
+    > psi \~ dunif(0, 1)
+    >
+    > *\# Dirichlet prior for entry probabilities*
+    >
+    > for (t in 1:nOccasions) {
+    >
+    > beta\[t\] \~ dgamma(1,1)
+    >
+    > b\[t\] \<- beta\[t\] / sum(beta\[1:nOccasions\])
+    >
+    > }
+
+3.  Convert entry probabilities to conditional entry probabilities
+
+    Basically, entry probabilities post the first entry/initial population must sum to one, since all individuals within the population must have "entered" by the end of sampling
+
+    > nu\[1\] \<- b\[1\]
+    >
+    > for (t in 2:nOccasions) {
+    >
+    > nu\[t\] \<- b\[t\]/(1-sum(b\[1:(t-1)\]))
+    >
+    > }
+
+4.  Set structure of model (and thus likelihood)
+
+    > for (i in 1:M) {
+    >
+    > *\# First Occasion*
+    >
+    > *\# State Process*
+    >
+    > w\[i\] \~ dbern(psi) *\# draw latent inclusion*
+    >
+    > z\[i,1\] \~ dbern(nu\[1\])
+    >
+    > *\# Observation Process*
+    >
+    > y\[i,1\] \~ dbern(z\[i,1\] \* p\[i,1\] \* w\[i\]) *\# THIS is actually used to back asses w\[i\] per individual*
+    >
+    > *\# Since entry probabilities must sum to 1, unlike removal probabilities which simply get larger over occasions, this ostensibly forces every individual to "enter" the population (i.e. register as alive) at some point...to balance this, they must also have an index of whether or not they are "real"*
+    >
+    > *\# Subsequent Occasions*
+    >
+    > for (t in 2:nOccasions) {
+    >
+    > *\# State Process*
+    >
+    > q\[i,t-1\] \<- 1 - z\[i,t-1\] *\# if not alive on last occasion (z = 0), then indexed for zero-inflation treatment*
+    >
+    > z\[i,t\] \~ dbern(phi\[i,t-1\] \* z\[i,t-1\] + nu\[t\] \* prod(q\[i, 1:(t-1)\])
+    >
+    > *\# true state distribution based on survival probability \* true state, inflated with entry probability \* probabilities individual hasn't entered population yet across all past sampling occasions*
+    >
+    > *\# z is being assigned to all individuals, even augmented ones. So some "fake" individuals will be assigned "alive"*
+    >
+    > *\# Observation Process*
+    >
+    > y\[i,t\] \~ dbern(z\[i,t\] \* p\[i,t\] \* w\[i\]) *\# THIS is actually used to back asses w\[i\] per individual*
+
+5.  Calculate derived population parameters of interest
+
+    > for (i in 1:M) {
+    >
+    > for (t in 1:nOccasions) {
+    >
+    > u\[i,t\] \<- z\[i,t\] \* w\[i\] *\# deflated latent state u; since recruits must be real AND alive at given occasion*
+    >
+    > }}
+    >
+    > for (i in 1:M) {
+    >
+    > recruit\[i,1\] \<- u\[i,1\]
+    >
+    > for (t in 2:nOccasions) {
+    >
+    > recruit\[i,t\] \<- (1-u\[i,t-1\] \* u\[i,t\]) *\# indexed to be recruit = if not alive at last occasion, but alive now*
+    >
+    > }}
+    >
+    > for (t in 1:nOccasions) {
+    >
+    > N\[t\] \<- sum(u\[1:M,t\]) *\# true population size, per occasion*
+    >
+    > B\[t\] \<- sum(recruit\[1:M, t\]) *\# recruits to population, per occasion*
+    >
+    > }
+    >
+    > for (i in 1:M) {
+    >
+    > nInd\[i\] \<- sum(u\[i,1:nOccasions\]) *\# sum of all alive occasions, per individual*
+    >
+    > nAlive\[i\] \<- 1-equals(nInd\[i\], 0) *\# if was ever alive, then set as 1*
+    >
+    > }
+    >
+    > nSuper \<- sum(nAlive\[\]) *\# superpopulation size*
+    >
+    > }
+
+------------------------------------------------------------------------
+
+## Multistate Model (JS)
+
+This model conceives of the population as being in **3 true states** ("alive, "not alive," or "not yet entered population"), and **2 possible observed states** ("seen" or "not seen")
+
+Since typical multistate models don't involve the first observation, to make that possible a "not yet entered population" state must be added via a dummy sampling event prior to first captures for all individuals. This allows a) accurate estimation of already individuals present at first sampling occasion via first transition matrix, plus b) conditioning on first dummy occasion so all subsequent captures = nonconditional for all real occasions
+
+-   **Process Model**: True State at time t + 1 \~ Categorical(1 sampling event, k states, k observation probabilities); given true state time t
+
+-   **Observation Model**: Observed State at time t \~ Categorical(1 sampling event, k states, k observation probabilities); given true state time t
+
+-   **Y-Data (Response)**: Mark-recapture histories of individuals across sampling events with "state" recorded
+
+    | Site         | Sample 1 | Sample 2 | Sample 3 | Sample 4 |
+    |--------------|----------|----------|----------|----------|
+    | Individual 1 | 1        | 1        | 2        | 3        |
+    | Individual 2 | 1        | 2        | 2        | 3        |
+    | Individual 3 | 1        | 2        | 2        | 2        |
+    | Individual 4 | 1        | 1        | 1        | 2        |
+    | Individual 5 | 1        | 2        | 3        | 3        |
+
+-   **State Transition Matrix**:
+
+| State           | Not Entered Population | Alive | Not Alive |
+|-----------------|------------------------|-------|-----------|
+| Not yet entered | 1-y                    | y     | 0         |
+| Alive           | 0                      | phi   | 1-phi     |
+| Not Alive       | 0                      | 0     | 1         |
+
+-   **Observation Matrix**:
+
+| State           | Seen | Not Seen |
+|-----------------|------|----------|
+| Not yet entered | 0    | 1        |
+| Alive           | p    | 1-p      |
+| Not Alive       | 0    | 1        |
+
+**How are parameters estimated?**
+
+1.  Define priors or survival probability, recruitment probability, and detection probability
+
+> for (t in 1:(nOccasions-1)) {
+>
+> phi\[t\] \<- mean.phi
+>
+> gamma\[t\] \~ dunif(0,1)
+>
+> p\[t\] \<- mean.p
+>
+> }
+>
+> mean.phi \~ dunif(0,1)
+>
+> mean.p \~ dunif(0,1)
+
+2.  Define state transition and observation matrices
+
+    > *\# State transition matrices*
+    >
+    > for (i in 1:M) {
+    >
+    > for (t in 1:(nOccasions-1)) {
+    >
+    > ps\[1,i,t,1\] \<- 1-gamma\[t\]
+    >
+    > ps\[1,i,t,2\] \<- gamma\[t\]
+    >
+    > ps\[1,i,t,3\] \<- 0
+    >
+    > ps\[2,i,t,1\] \<- 0
+    >
+    > ps\[2,i,t,2\] \<- phi\[t\]
+    >
+    > ps\[2,i,t,3\] \<- 1-phi\[t\]
+    >
+    > ps\[3,i,t,1\] \<- 0
+    >
+    > ps\[3,i,t,2\] \<- 0
+    >
+    > ps\[3,i,t,3\] \<- 1
+    >
+    > *\# Observation matrix t*
+    >
+    > po\[1,i,t,1\] \<- 0
+    >
+    > po\[1,i,t,2\] \<- 1
+    >
+    > po\[2,i,t,1\] \<- p\[t\]
+    >
+    > po\[2,i,t,2\] \<- 1-p\[t\]
+    >
+    > po\[3,i,t,1\] \<- 0
+    >
+    > po\[2,i,t,2\] \<- 1
+    >
+    > }}
+
+3.  Set structure of model (and thus likelihood)
+
+    > for (i in 1:M) {
+    >
+    > *\# Define latent state first observation*
+    >
+    > z\[i,t\] \<- 1 *\# make sure all M individuals in state 1 at t=1*
+    >
+    > for (t in 2:nOccasions) {
+    >
+    > *\# State process: draw s(t) given s(t-1)*
+    >
+    > z\[i,t\] \~ dcat(ps\[z\[i,t-1\], i, t-1, \]) *\# z is being assigned to all individuals, even augmented ones. So some "fake" individuals will be assigned "alive"*
+    >
+    > *\# Observation process: draw o(t) given s(t)*
+    >
+    > y\[i,t\] \~ dcat(po\[z\[i,t\], i, t-1, \])
+    >
+    > }}
+
+4.  Calculate derived population parameters of interest
+
+    > for (t in 1:(nOccasions-1)) {
+    >
+    > qgamma\[t\] \<- 1 - gamma\[t\] *\# probability of not having been recruited, per sampling event*
+    >
+    > }
+    >
+    > cprob\[1\] \<- gamma\[1\] *\# initial recruitment probability*
+    >
+    > for (t in 2:nOccasions-1)) {
+    >
+    > cprob\[t\] \<- gamma\[t\] \* prod(qgamma\[1:(t-1)\]) *\# probability of having been recruited, per occasion after first occasion*
+    >
+    > }
+    >
+    > psi \<- sum(cprob\[\]) *\# Inclusion probability (overall across M)*
+    >
+    > for (t in 1:(nOccasions-1)) {
+    >
+    > b\[t\] \<- cprob\[t\] / psi *\# Entry into population probability, per occasion; all entry probabilities (b) must sum to one, since by the end of all sampling events, all individuals must be in population*
+    >
+    > }
+    >
+    > for (i in 1:M) {
+    >
+    > for (t in 2:nOccasions) {
+    >
+    > al\[i,t-1\] \<- equals(z\[i,t\], 2) *\# subset all instances of encountered alive individuals, and put '1' in prior sampling event*
+    >
+    > }
+    >
+    > for (t in 1:(nOccasions-1)) {
+    >
+    > d\[i,t\] \<- equals(z\[i,t\]-al\[i,t\],0) *\# subset to all instances where individual entered population ("isn't in population now, but recorded alive next occasion") and put '1'*
+    >
+    > }
+    >
+    > alive\[i\] \<- sum(al\[i,\]) *\# sum for total instances recorded alive per individual*
+    >
+    > for (t in 1:(nOccasions-1)) {
+    >
+    > N\[t\] \<- sum(al\[,t\]) *\# actual population size, per occasion*
+    >
+    > B\[t\] \<- sum(d\[,t\]) *\# number individuals entered population, per occasion*
+    >
+    > }
+    >
+    > for (i in 1:M) {
+    >
+    > w\[i\] \<- 1-equals(alive\[i\],0) *\# if individual never alive, give indicator of 0 (equals true-\> 1, 1-1 =0), if individual was ever alive, give indicator of 1 (equals true -\> 0, 1-0 = 0)*
+    >
+    > }
+    >
+    > Nsuper \<- sum(w\[\]) \# number individuals in superpopulation
+    >
+    > }

@@ -1,0 +1,156 @@
+---
+title: "occupancy"
+---
+
+### Occupancy Models
+
+#### **Core Features**
+
+Occupancy models use binary presence/absence data to estimate the probability that a species is present in a given area. This may take the form of multiple sites within a single population, or a metapopulation model. It may also be formatted as a multistate model in some cases (i.e. "breeding pair," "nonbreeding piair," or "lone random individual"), see multistate modling section for further details.
+
+**Process Model**: true occupancy (0/1) \~ Bernoulli(probability of occupancy)
+
+**Observation Model**: observed occupancy (0/1) \~ Bernoulli(true occupancy \* detection probability per site)
+
+**Y-Data (Response)**: a detection history matrix for all sites; detection is represented as a 0 or 1 for every sampling event
+
+| Site   | Sample 1 | Sample 2 | Sample 3 | Sample 4 |
+|--------|----------|----------|----------|----------|
+| Site 1 | 1        | 0        | 0        | 0        |
+| Site 2 | 0        | 1        | 0        | 1        |
+| Site 3 | 1        | 1        | 1        | 1        |
+| Site 4 | 0        | 0        | 0        | 1        |
+| Site 5 | 0        | 1        | 1        | 0        |
+
+: Example of a detection matrix
+
+#### **Assumptions**
+
+-   Occupancy status doesn't change (i.e. demographic closure)
+
+    -   Acceptable, for example, if repeated sampling of ponds within one breeding season, etc
+    -   If a population is open, the sampling must be repeated over a fine enough scale that the population can be assumed to be closed, and different parameters must be estimated across the units for which the population might change (across seasons, or even per day in the case of short-lived organisms like butterflies)
+
+-   No false positives (i.e. a '1' is a true '1', though a '0' may be untrue '0')
+
+#### **How are parameters estimated?**
+
+-   Create regression models for occupancy probability (psi) and detection probability (p)
+
+    logit(psi) = beta0 + beta1 \* x1 + beta2 \* x2
+
+    logit(p) = alpha0 + alpha1 \* x1 + alpha2 \* x2
+
+-   Set the probability distributions of the "true" and observed occupancy matrices
+
+    -   "True" Occupancy (unobserved)
+
+        -   z\[i\] \~ Bern(psi\[i\])
+
+    -   Observed Occupancy
+
+        -   y\[i,j\] \~ Bern(z\[i\]\*p\[i,j\])
+
+-   Link regression to observed occupancy
+
+    -   i = number of sites (rows)
+
+    -   j = number of sampling events (columns)
+
+    -   z = unobserved true occupancy, must be initialized
+
+    -   y = observed occupancy, provided by data
+
+    -   Assign a psi to each site and a p to each site/sampling event combo
+
+        -   logit(psi\[i\]) = beta0 + beta1 \* x1 + beta2 \* x2
+
+        -   logit(p\[i,j\]) = alpha0 + alpha1 \* x1 + alpha2 \* x2
+
+    -   Calculate true occupancy, and then observed occupancy, based on psi and p estimates
+
+        > for i in (1:nSite) {
+        >
+        > z\[i\] \~ dbern(psi\[i\])
+        >
+        > }
+
+        -   true occupancy = probability of occupancy at given site
+
+        > for (i in 1:nSite) {
+        >
+        > for (j in 1:nSamplingEvent) {
+        >
+        > y\[i, j\] \~ dbern(z\[i\] \* p\[i, j\])
+        >
+        > }}
+
+        -   observed occupancy = true occupancy of site \* detection probability per site/sampling event
+
+-   MLE used to estimate relevant parameters (may be frequentist or bayesian methods)
+
+    -   likelihood is joint probability of all individual detection/nondetections, over all capture histories
+
+-   Occupancy may also be modeled in a Markovian fashion (i.e. current occupancy depends on prior occupancy)
+
+    -   This utilizes **extinction probability (1-phi)** and **colonization probability (gamma)**, which would modify the model as follows:
+
+        > ***\# Priors***
+        >
+        > psi1 \<= dunif(0,1) \# Initial occupancy probability
+        >
+        > for (k in 1:(nyears-1) {
+        >
+        > phi\[k\] \~ dunif(0,1)
+        >
+        > gamma\[k\] \~ dunif(0,1)
+        >
+        > p\[k\] \~ dunif(0,1)
+        >
+        > }
+        >
+        > p\[nyear\] \~ dunif(0,1)
+
+        > ***\# Modeling***
+        >
+        > ***\# State Process Model***
+        >
+        > for (i in 1:nsite) {
+        >
+        > z\[i,1\] \~ dbern(psi1)
+        >
+        > for (k in 2:nyear) {
+        >
+        > z\[i,k\] \~ dbern(z\[i,k-1\]\*phi\[k-1\] + (1-z\[i,k-1\])\*gamma\[k-1\])
+        >
+        > }}
+
+        > ***\# Observation Proces Model***
+        >
+        > for (i in 1:nsite) {
+        >
+        > for (j in 1:nrep) {
+        >
+        > for (k in 1:nyear) {
+        >
+        > y\[i,j,k\] \~ dbern(z\[i,k\]\*p\[k\])
+        >
+        > }}}
+
+        > ***\# Derived parameters***
+        >
+        > psi\[1\] \<- psi
+        >
+        > nocc \<- sum(z\[1:nsite,1\]
+        >
+        > for (k in 2:nyear) {
+        >
+        > psi\[k\] \<- psi\[k-1\]\*phi\[k-1\] + (1-psi\[k-1\])\*gamma\[k-1\]
+        >
+        > nocc\[k\] \<- sum(z\[1:nsite,k\])
+        >
+        > growthrate\[k\] \<- psi\[k\]/psi\[k-1\]
+        >
+        > turnover\[k-1\] \<- (1-psi\[k-1\]) \* gamma\[k-1\]/psi\[k\]
+        >
+        > }}

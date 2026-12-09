@@ -1,0 +1,44 @@
+---
+title: "Model Types"
+---
+
+### **1) Occupancy**
+
+| Single Site | Multiple Sites       |
+|-------------|----------------------|
+| \-          | Logistic Regression  |
+| \-          | Site-Occupancy Model |
+
+### **2) Abundance**
+
+#### **Apparent Abundance:**
+
+| Single Site                 | Multiple Sites |
+|-----------------------------|----------------|
+| Poisson GLM(M)              | \-             |
+| State-Space Model           | \-             |
+| Integrated Population Model | \-             |
+
+#### **True Abundance:**
+
+| Single Site                         | Multiple Sites     |
+|-------------------------------------|--------------------|
+| Closed Population Capture-Recapture | Binomial Mix Model |
+| Jolly-Seber Model                   | \-                 |
+| Integrated Population Model         | \-                 |
+
+### **3) Vital Rates**
+
+| Vital Rate | Single Site | Multiple Sites |
+|----|----|----|
+| **Survival Probability** | Cormack-Jolly-Seber model | \- |
+|  | Ring-recovery Model | \- |
+|  | Multi-state Model | \- |
+|  | Jolly-Seber Model | \- |
+|  | Integrated Population Model | \- |
+| **Fecundity/Recruitment** | Poisson GLM | \- |
+|  | Jolly-Seber Model | \- |
+|  | Multi-state Model | \- |
+|  | Integrated Population Model | \- |
+| **Movement Probability** | \- | Multi-state Model(s) |
+| **Leslie-Matrix Modeling** | Integrated Population Model | \- |

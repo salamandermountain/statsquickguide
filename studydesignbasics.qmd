@@ -1,0 +1,21 @@
+---
+title: "Study Design 101"
+---
+
+## Features of Experiments
+
+-   Random Assignment of Treatment
+
+-   Random Sampling of Populations
+
+-   Replication (of multiple experimental units per treatment)
+
+-   Control Group exists
+
+These factors can't always be met in ecology- specifically with regards to **randomization of treatment**. Instead, often "**quasi-experiments**" applied, where randomization dosen't occur, but **confounding variables get controlled for**.
+
+Two kinds of quasi-experiments exist:
+
+A\) **Impact**: there is a treatment structure
+
+B\) **Monitoring/Observational**: detects change/difference from a baseline state with no a priori notion of treatment/causative thing

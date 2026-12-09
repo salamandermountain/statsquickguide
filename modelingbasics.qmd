@@ -1,0 +1,39 @@
+---
+title: "Models and Modeling 101"
+---
+
+Models may be **mechanistic** (depict direct causal relationships between variables) or **phenomenological** (define statistical relationships, without incorporating underlying mechanisms/understanding responsible for the relationships). ioa
+
+The **statistical power** of a model is its ability to reject the null hypothesis when it is indeed false. It is concerned with **type 2 error** (i.e. accepting the null hypothesis when it is false), which differs from **type 1 error** (reject the null hypothesis when it's true). It can be defined as 1-P\[type 2 error\]. Type 1 error also corresponds to the **alpha value** in significance testing, as alpha is the percent of time that you would reject the null hypothesis when it was true (i.e. not capture the true value in infinite samples).
+
+![](images/images.png){fig-align="center"}
+
+Reducing type 1 error (i.e. **false positives**), decreasing the alpha value (i.e. increasing confidence interval) results in greater exposure to type 2 error (i.e. **false negatives**). Since the alpha value determines how likely it is for the true parameter value to be included in the confidence interval, then **increasing the confidence interval makes it more likely to include the parameter if the null hypothesis is true, but it also makes it more likely that any parameter be included if if the null hypothesis is false**.
+
+Statistical power is higher, and both error types better avoided, when **a)** the effect size is large, **b)** the underlying sample distribution for the test statistic has low variance, or **c)** the sample size is large.
+
+::: {style="text-align: center;"}
+
+$$ Power = 1 - \beta $$ ⁠
+
+::: {style="text-align: left;"}
+
+To identify **sample size** for a study, simply run **simulations** of various sample sizes from simulated true population of given **effect sizes** and **variance**, then calculate power for the given sample sizes. Or, alternatively, plug in desired effect size to identify necessary sample sizes. Effect size is the difference between the mean of the control population and the mean of the treatment population. Under null hypothesis, μ~control~ - μ~treatment~ = 0, but under alternative hypothesis μ~control~ - μ~treatment~ = effect size.
+
+Power calculated by first calculating effect size, then plugging in chosen effect size metric to the appropriate power calculation (based on model type)
+
+For linear models, **Cohen's f^2^** expresses the effect size:
+
+::: {style="text-align: center;"}
+
+***Full Model***
+
+$$
+f^2 = \frac{R^2}{1-R^2}
+$$
+
+***Single Predictor(s)***
+
+$$
+f^2 = \frac{R^2_{full}-R^2_{reduced}}{1-R^2_{full}}
+$$

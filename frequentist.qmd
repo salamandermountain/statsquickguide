@@ -1,0 +1,44 @@
+---
+title: "Frequentist Statistics"
+---
+
+#### **Core Features**
+
+-   Uses probability, but never makes direct probability statements about model parameters
+-   Based on hypothetical collection of repeated samples (i.e. conditions on parameter estimates, rather than data)
+    -   "Given this parameter, how likely is it to have obtained the observed data if the null hypothesis is true?"
+    -   Parameter value estimated based on how likely it would be to capture the correct values if you repeatedly drew samples
+
+------------------------------------------------------------------------
+
+#### **Determining Parameter Values**
+
+1.  Run through range of possible parameter values
+
+2.  One at a time, "set" parameter values as certain number(s)
+
+3.  Calculate likelihood (i.e. joint probability of obtaining each individual y-value, given parameter values) using those numbers
+
+4.  Parameter values determined to be whatever maximizes the likelihood
+
+    -   MLE is a measure of RELATIVE support (i.e. tells what fits best, not what is true)
+
+    <!-- -->
+
+    -   Since all parameter values are jointly calculated at once, this is why removing terms may change the parameter values
+
+5.  P-values calculated for each parameter compare it to null hypothesis (i.e. parameter coefficient = 0)
+
+    -   **P-value**: what is the probability of obtaining a test-statistic/observed data as or more extreme than the observed data, given the null hypothesis is true?
+
+6.  **Confidence intervals** based on a percentage (alpha value) that determines the percent of time that a confidence interval would obtain the true value of a parameter if you were to repeatedly sample (i.e. does not say whether a single given confidence interval contains the true value)
+
+------------------------------------------------------------------------
+
+#### **Random Effects**
+
+-   Fixed effect parameters calculated first
+
+-   **Best Linear Unbiased Predictors (BLUPs)** (i.e. coefficients) calculated for each random effect category, conditional on the MLE of the fixed effects
+
+    -   fails to account for uncertainty in the MLE

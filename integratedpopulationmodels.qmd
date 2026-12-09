@@ -1,0 +1,564 @@
+---
+title: "Integrated Population Models"
+---
+
+**Integrated population models** link **vital rates** and **population size,** using **population count data,** along with **individual level data** (capture-recapture, ring recovery, etc). In a close population, these vital rates will consist of **birth and death rates** only, but in an open population there may also be **immigration and emigration rates**.
+
+The strength of this approach is that several types of models estimate the same parameters (survival, fecundity, etc), so you can run all of them simultaneously using various datasets, but using the same single variable of interest (survival, fecundity, etc).
+
+Vital rates and population counts may be correlated post-hoc to indicate the strength of each vital rate's contribution to overall population size. Note: unless observation data is collected related to the population count surveys, then "detection probability" can't be formally estimated, and population count models will be biased. However, when this data is collected it can be incorporated in the form of a formal "observation process" submodel.
+
+No goodness-of-fit tests formally exist for IPMs at se moment, though individual likelihoods may be assessed on their fit to separate, individual datasets.
+
+-   **Y-response data(sets):**
+
+    -   ***Population Counts***
+
+| Year 1 | Year 2 | Year 3 | Year 4 | Year 5 |
+|--------|--------|--------|--------|--------|
+| 4500   | 4800   | 4400   | 5900   | 5100   |
+
+-   ***Capture-recapture data***
+
+    +----------------+--------+--------+--------+--------+--------+------------------+
+    | Release Year   | Year 1 | Year 2 | Year 3 | Year 4 | Year 5 | Never Recaptured |
+    +================+========+========+========+========+========+==================+
+    | **Year 1**     | 11     | 0      | 0      | 0      | 0      | 70               |
+    |                |        |        |        |        |        |                  |
+    | ~**juvenile**~ |        |        |        |        |        |                  |
+    +----------------+--------+--------+--------+--------+--------+------------------+
+    | **Year 2**     | 0      | 12     | 0      | 1      | 0      | 52               |
+    |                |        |        |        |        |        |                  |
+    | ~**juvenile**~ |        |        |        |        |        |                  |
+    +----------------+--------+--------+--------+--------+--------+------------------+
+    | **Year 3**     | 0      | 0      | 15     | 5      | 1      | 42               |
+    |                |        |        |        |        |        |                  |
+    | ~**juvenile**~ |        |        |        |        |        |                  |
+    +----------------+--------+--------+--------+--------+--------+------------------+
+    | **Year 4**     | 0      | 0      | 0      | 8      | 3      | 51               |
+    |                |        |        |        |        |        |                  |
+    | ~**juvenile**~ |        |        |        |        |        |                  |
+    +----------------+--------+--------+--------+--------+--------+------------------+
+    | **Year 5**     | 0      | 0      | 0      | 0      | 4      | 61               |
+    |                |        |        |        |        |        |                  |
+    | ~**juvenile**~ |        |        |        |        |        |                  |
+    +----------------+--------+--------+--------+--------+--------+------------------+
+    | **Year 1**     | 10     | 2      | 0      | 0      | 0      | 14               |
+    |                |        |        |        |        |        |                  |
+    | ~**adult**~    |        |        |        |        |        |                  |
+    +----------------+--------+--------+--------+--------+--------+------------------+
+    | **Year 2**     | 0      | 7      | 0      | 1      | 0      | 25               |
+    |                |        |        |        |        |        |                  |
+    | ~**adult**~    |        |        |        |        |        |                  |
+    +----------------+--------+--------+--------+--------+--------+------------------+
+    | **Year 3**     | 0      | 0      | 12     | 2      | 0      | 20               |
+    |                |        |        |        |        |        |                  |
+    | ~**adult**~    |        |        |        |        |        |                  |
+    +----------------+--------+--------+--------+--------+--------+------------------+
+    | **Year 4**     | 0      | 0      | 0      | 10     | 2      | 21               |
+    |                |        |        |        |        |        |                  |
+    | ~**adult**~    |        |        |        |        |        |                  |
+    +----------------+--------+--------+--------+--------+--------+------------------+
+    | **Year 5**     | 0      | 0      | 0      | 0      | 10     | 20               |
+    |                |        |        |        |        |        |                  |
+    | ~**adult**~    |        |        |        |        |        |                  |
+    +----------------+--------+--------+--------+--------+--------+------------------+
+
+-   ***Productivity data***
+
+    | Count     | Year 1 | Year 2 | Year 3 | Year 4 | Year 5 |
+    |-----------|--------|--------|--------|--------|--------|
+    | \# Chicks | 64     | 132    | 86     | 154    | 134    |
+    | \# Nests  | 21     | 28     | 26     | 38     | 23     |
+
+## [**Three steps are necessary for IPM construction:**]{.underline}
+
+**1) Develop population model that links demographic rates to changes in population size (typically age or stage stratified)**
+
+-   Determine age and/or stage classes
+
+    -   ex: 1 year old and 1+ year olds, females only
+
+-   Assign survival and fecundity terms to each relevant age/stage
+
+    -   ex: Survival: S~juveniles~, S~adults~, Fecundity: f/2 (since only females)
+
+-   Formulate equation for how population size N should be for each age/stage
+
+    -   E\[N~1, t+1~ \| N~1,t~, N~ad,t~\] = (N~1,t~ \* S~juvenile,t~ \* f~t~/2) + (N~adult,t~ \* s~adult,t~ \* f~t~/2)
+
+    -   E\[N~adult, t+1~ \| N~adult,t~\] = (N~1,t~ \* S~adult,t~) + (N~adult,t~ \* S~adult,t~)
+
+-   Set relevant probability distribution to each age/stage of N
+
+    -   N~1,t+1~ \~ Poisson(N~1,t~ \* S~juvenile,t~ \* f~t~/2 + N~adult,t~ \* S~adult,t~ \* f~t~/2)
+
+        -   Poisson for N~1~ counts, since number of young doesn't have upper limit
+
+    -   N~adult, t+1~ \~ Binomial(N~1,t~ + N~adult,t~ \* S~adult,t~)
+
+        -   Binomial for N~adult~ counts, since can't be more adults than number of previously alive individuals of adults
+
+**2) Write down likelihood of all data sets available**
+
+-   State-space model (base)
+
+    -   State Process:
+
+        -   N~1,t+1~ \~ Poisson(N~1,t~ \* S~juvenile,t~ \* f~t~/2 + N~adult,t~ \* S~adult,t~ \* f~t~/2)
+
+        -   N~adult, t+1~ \~ Binomial(N~1,t~ + N~adult,t~ \* S~adult,t~)
+
+    -   Observation Process:
+
+        -   y~t~ = (N~1,t~ + N~adult,t~) + η~t~
+
+        -   log(y~t~) = log(N~1,t~ + N~adult,t~)
+
+            -   y~t~ \~ Poisson(N~1,t~ + N~adult,t~) + η~t~
+
+            -   η~t~ \~ Normal(0, sd~y~^2^) (observation error)
+
+    -   L~SS~(y \| N, S~juvenile~, S~adult~,f,sd~y~^2^) = L~observation~(y \| N, sd~y~^2^) \* L~survival~(N \| S~juvenile~, S~adult~, f)
+
+-   Survival
+
+    -   L~CJS~(m \| N, S~juvenile~, S~adult~, p)
+
+-   Fecundity
+
+    -   L~fecundity~(J,R \| f)
+
+        -   J = number young counted
+
+        -   R = number surveyed broods
+
+        -   f = productivity
+
+**3) Construct joint likelihood and make inferences**
+
+-   L~IPM~ = (L~observation~ \* L~state~) \* L~CJS~ \* L~productivity~
+
+-   In theory, to calculate joint likelihood through simple multiplication all data sets should be **independent** of one another (i.e. individuals in the capture-recapture dataset shouldn't occur in the population counts, as this functionally reduced sample size). Otherwise, estimates **won't necessarily be inaccurate**, but may express **overly high precision**.
+
+    -   However, violations are **only really possible between the base state-space population model, which contains some information about survival and productivity, and one of the other data sets**. The survival only dataset and the productivity only data set inherently can't really have overlap.
+
+    -   If an adjunct dataset contains lots of information about a vital rate, such as a CJS dataset, this will overwhelm the base state-space model, which contains little information, and estimates aren't affected. However, if an adjunct data set contains similarly little information as the base state-space model, such as a mark-recovery dataset, then estimates be be effected.
+
+------------------------------------------------------------------------
+
+### **How are parameters estimated?**
+
+1\) Define Priors (of variables of interest)
+
+-   When setting population size priors, it's better to use informative priors, since too vague/large priors may make chains have hard time converging
+
+-   Parameters may be constant through time or change
+
+> *\# Observation Error*
+>
+> tauy \<- pow(sigma.y, -2)
+>
+> sigma.y \~ duinf(0, 50)
+>
+> sigma2.y \<- pow(sigma.y, 2)
+>
+> *\# Initial Population Sizes*
+>
+> N1\[1\] \~ dnorm(100, 0.0001)
+>
+> Nad\[1\] \~ dnorm(100, 0.0001)
+>
+> *\# Survival, recap probabilities and productivity*
+>
+> mean.sjuv \~ dunif(0,1)
+>
+> mean.sad\~ dunif(0,1)
+>
+> mean.p \~ dunif(0,1)
+>
+> mean.fec \~ dunif(0,20)
+>
+> for (t in 1:(nyears-1)) {
+>
+> sjuv\[t\] \<- mean.sjuv
+>
+> sad\[t\] \<- mean.sad
+>
+> p\[t\] \<- mean.p
+>
+> f\[t\] \<- mean.fec
+>
+> }
+
+2.  Set Calculation for Derived Parameters
+
+> *\# Population growth rate*
+>
+> for (t in 1:(nyears-1) {
+>
+> lambda\[t\] \<- Ntot\[t+1\]/Ntot\[t\]
+>
+> }
+
+3.  Set Likelihoods for each component processes
+
+> ***\# Population count data***
+>
+> *\# State-space process*
+>
+> for (t in 2:nyears) {
+>
+> N1\[t\] \~ dpois(f\[t-1\]/2 \* Ntot\[t-1\] \* sjuv\[t-1\] ) *\# N1s are product of how many chicks the total population of previous step produced, and how many of those survived*
+>
+> Nad\[t\] \~ dbin(sad\[t-1\], Ntot\[t-1\])
+>
+> }
+>
+> for (t in 1:nyears) {
+>
+> Ntot\[t\] \<- Nad\[t\] + N1\[t\]
+>
+> }
+>
+> *\# Observation Process*
+>
+> for (t in 1:nyears) {
+>
+> y\[t\] \~ dnorm(Ntot\[t\], tauy)
+>
+> }
+
+> ***\# Capture-recapture survival data (CJS model, 2 age classes)***
+>
+> *\# Multinomial Likelihood*
+>
+> for (t in 1:2\*(nyears-1)) {
+>
+> m\[t,1:nyears\] \~ dmulti(pr\[t,\], r\[t\])
+>
+> }
+>
+> *\# Calculate amount released individuals*
+>
+> for (t in 1:2\*(nyears-1)) {
+>
+> r\[t\] \<- sum(m\[t,\]) *\# calculate number individuals released per year*
+>
+> }
+>
+> *\# m-array probabilities of chicks*
+>
+> for (t in 1:(nyears-1)) {
+>
+> *\# Main diagonal*
+>
+> q\[t\] \<- 1-p\[t\] *\# probability not detected*
+>
+> pr\[t,t\] \<- sjuv\[t\] \* p\[t\]
+>
+> *\# Above main diagonal*
+>
+> for (j in (t+1):(nyears-1)) {
+>
+> pr\[t,j\] \<- sjuv\[t\] \* prod(sad\[(t+1):j\]) \* prod(q\[t:(j-1)\]) \* p\[j\]
+>
+> }
+>
+> *\# Below main diagonal*
+>
+> for (j in 1:(t-1)) {
+>
+> pr\[t,j\] \<- 0
+>
+> }
+>
+> *\# Last column: probability of non-recapture*
+>
+> pr\[t,nyears\] \<- 1-sum(pr\[t,1:(nyears-1)\])
+>
+> }
+>
+> *\# m-array probabilities of adults*
+>
+> for (t in 1:(nyears-1)) {
+>
+> *\# Main diagonal*
+>
+> pr\[t+nyears-1,t\] \<- sad\[t\] \* p\[t\]
+>
+> *\# Above main diagonal*
+>
+> for (j in (t+1):(nyears-1)) {
+>
+> pr\[t+nyears-1,j\] \<- prod(sad\[t:j\]) \* prod(q\[t:(j-1)\]) *\** p\[j\]
+>
+> }
+>
+> *\# Below main diagonal*
+>
+> for (j in 1:(t-1) {
+>
+> pr\[t+nyears-1,j\] \<- 0
+>
+> }
+>
+> *\# Last column*
+>
+> pr\[t+nyears-1,nyears\] \<- 1-sum(pr\[t+nyears-1,1:(nyears-1)\])
+>
+> }
+
+> ***\# Productivity data***
+>
+> for (t in 1:(nyears-1)) {
+>
+> J\[t\] \~ dpois(rho\[t\])
+>
+> rho\[t\] \<- R\[t\]\*f\[t\]
+>
+> }}
+
+------------------------------------------------------------------------
+
+## **Other considerations**
+
+-   Estimating productivity without productivity data
+
+    -   Because population count data inherently includes data on all vital rates, it's possible to make inference about vital rates not explicitly measured. For example, with just population counts and capture-recapture data, it would be possible to estimate productivity.
+
+    -   This would not involve changing the overall model structure at all, other than the "productivity" section would be removed, and there would be no input for "f\[t\]."
+
+-   IPMs for Population Viability Analysis
+
+    -   IPMs can forecast population size into the future by extending the loops of the state process and adapting the prior definitions of demographic rates to cover additional years. These forecasts will include uncertainty, which can then be used to compute population extinction probabilities, or population prediction intervals
+
+        -   To do this, if demographic parameters don't change year to year, then literally just "+t.pred," where t.pred is the number of additional years, onto any of the "nyears-1" in the for loops for the priors and population count system process
+
+        -   If demographic parameters do change year to year, then estimate random year effects (i.e. estimate a mean and a temporal variance of demographic parameters from observed data, and future realizations of the demographic rates could sample from those distributions)
+
+-   Immigration Rate Estimation
+
+    -   Population count contains data on immigration, which can be sussed out if capture-recapture and fecundity data are obtained
+
+        -   Separate age classes and add additional abundance count N for immigration
+
+            N~1,t+1~ = Poisson((N~1,t~ + N~adult,t~ + N~im,t~) \* f~t~/2 \* s~juvenile,t~)
+
+            N~adult,t+1~ = Binomial((N~1,t~ + N~adult,t~ + N~im,t~) \* s~adult,t~)
+
+            N~im,t+1~ = Poisson((N~1,t~ + N~adult,t~ + N~im,t~) \* w~t~)
+
+            -   w~t~ = immigration rate (i.e. immigrants in year t+1 per individual in t)
+
+### **How are parameters estimated (with immigration and time varying parameters)?**
+
+1\) Define Priors (of variables of interest)
+
+> *\# Initial Population Sizes*
+>
+> N1\[1\] \~ dnorm(100, 0.0001)
+>
+> NadSurv\[1\] \~ dnorm(100, 0.0001)
+>
+> NadImm\[1\] \~ dnorm(100, 0.0001)
+>
+> *\# Mean demographic parameters*
+>
+> l.mphij \~ dnorm(0,10)
+>
+> l.mphia\~ dnorm(0,10)
+>
+> l.mfec \~ dnorm(0,10)
+>
+> l.p \~ dnorm(0,10)
+>
+> *\# Precision of standard deviation of temporal variability*
+>
+> sig.phij \<- dunif(0,10)
+>
+> tau.phij \<- pow(sig.phij, -2)
+>
+> sig.phia \<- dunif(0,10)
+>
+> tau.phia \<- pow(sig.phia, -2)
+>
+> sig.fec \<- dunif(0,10)
+>
+> tau.fec \<- pow(sig.fec, -2)
+>
+> sig.im \<- dunif(0,10)
+>
+> tau.im \<- pow(sig.im, -2)
+>
+> *\# Distribution of Error terms*
+>
+> for (t in 1:(nyears-1)) {
+>
+> epsilon.phij\[t\] \~ dnorm(0,tau.phij)
+>
+> epsilon.phia\[t\] \~ dnorm(0,tau.phia)
+>
+> epsilon.fec\[t\] \~ dnorm(0,tau.fec)
+>
+> epsilon.im\[t\] \~. dnorm(0,tau.im)
+>
+> }
+>
+> *\# Constrain Parameters*
+>
+> for (t in 1:(nyears-1)) {
+>
+> logit(phij\[t\]) \<- l.mphij + epsilon.phj\[t\] *\# juvenile apparent survival*
+>
+> logit(phia\[t\]) \<- l.mphia + epsilon.phia\[t\] *\# adult apparent survival*
+>
+> log(f\[t\]) \<- l.mfec + epsilon.fec\[t\] *\# productivity*
+>
+> log(omega\[t\]) \<- l.mim+epsilon.im\[t\] *\# immigration*
+>
+> logit(p\[t\]) \<- l.p *\# recapture probability*
+>
+> }
+
+2.  Set Calculation for Derived Parameters
+
+> mphij \<- exp(l.mphij)/(1+exp(l.mphij)) *\# mean juvenile survival probability*
+>
+> mphia \<- exp(l.mphia)/(1+exp(l.mphia)) *\# mean adult survival probability*
+>
+> mfec \<- exp(l.mfec) *\# mean productivity*
+>
+> mim \<- exp(l.mim) *\# mean immigration rate*
+>
+> *\# Population growth rate*
+>
+> for (t in 1:(nyears-1) {
+>
+> lambda\[t\] \<- Ntot\[t+1\]/Ntot\[t\]
+>
+> logla \<- log(lambda\[t\])
+>
+> }
+>
+> mlam \<- exp((1/(nyears-1)) \* sum(logla\[1:(nyears-1)\])) *\# geometric mean*
+
+3.  Set Likelihoods for each component processes
+
+> ***\# Population count data***
+>
+> *\# State-space process*
+>
+> for (t in 2:nyears) {
+>
+> N1\[t\] \~ dpois(f\[t-1\] \* 0.5 \* Ntot\[t-1\] \* phij\[t-1\] ) *\# N1s are product of how many chicks the total population of previous step produced, and how many of those survived*
+>
+> NadSurv\[t\] \~ dbin(phia\[t-1\], Ntot\[t-1\])
+>
+> NadImm\[t\] \~ dpois(Ntot\[t-1\] \* omega\[t-1\])
+>
+> }
+>
+> *\# Observation Process*
+>
+> for (t in 1:nyears) {
+>
+> Ntot\[t\] \<- NadSurv\[t\] + NadImm + N1\[t\]
+>
+> y\[t\] \~ dpois(Ntot\[t\])
+>
+> }
+
+> ***\# Capture-recapture survival data (CJS model, 2 age classes)***
+>
+> *\# Multinomial Likelihood*
+>
+> for (t in 1:(nyears-1)) {
+>
+> marray.j\[t,1:nyears\] \~ dmulti(pr.j\[t,\], r.j\[t\])
+>
+> marray.a\[t,1:nyears\] \~ dmulti(pr.a\[t,\], r.a\[t\])
+>
+> }
+>
+> *\# Calculate amount released individuals*
+>
+> for (t in 1:2\*(nyears-1)) {
+>
+> r.j\[t\] \<- sum(marray.j\[t,\])
+>
+> r.a\[t\] \<- sum(marray.a\[t,\])
+>
+> }
+>
+> *\# m-array probabilities of chicks*
+>
+> for (t in 1:(nyears-1)) {
+>
+> *\# Main diagonal*
+>
+> q\[t\] \<- 1-p\[t\] *\# probability not detected*
+>
+> pr.j\[t,t\] \<- phi.j\[t\] \* p\[t\]
+>
+> *\# Above main diagonal*
+>
+> for (j in (t+1):(nyears-1)) {
+>
+> pr.j\[t,j\] \<- phij\[t\] \* prod(phia\[(t+1):j\]) \* prod(q\[t:(j-1)\]) \* p\[j\]
+>
+> }
+>
+> *\# Below main diagonal*
+>
+> for (j in 1:(t-1)) {
+>
+> pr.j\[t,j\] \<- 0
+>
+> }
+>
+> *\# Last column: probability of non-recapture*
+>
+> pr.j\[t,nyears\] \<- 1-sum(pr.j\[t,1:(nyears-1)\])
+>
+> }
+>
+> *\# m-array probabilities of adults*
+>
+> for (t in 1:(nyears-1)) {
+>
+> *\# Main diagonal*
+>
+> pr.a\[t+nyears-1,t\] \<- phia\[t\] \* p\[t\]
+>
+> *\# Above main diagonal*
+>
+> for (j in (t+1):(nyears-1)) {
+>
+> pr.a\[t+nyears-1,j\] \<- prod(phia\[t:j\]) \* prod(q\[t:(j-1)\]) *\** p\[j\]
+>
+> }
+>
+> *\# Below main diagonal*
+>
+> for (j in 1:(t-1) {
+>
+> pr.a\[t+nyears-1,j\] \<- 0
+>
+> }
+>
+> *\# Last column*
+>
+> pr.a\[t+nyears-1,nyears\] \<- 1-sum(pr.a\[t+nyears-1,1:(nyears-1)\])
+>
+> }
+
+> ***\# Productivity data***
+>
+> for (t in 1:(nyears-1)) {
+>
+> J\[t\] \~ dpois(rho\[t\])
+>
+> rho\[t\] \<- R\[t\]\*f\[t\]
+>
+> }}

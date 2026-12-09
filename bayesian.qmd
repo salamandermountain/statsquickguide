@@ -1,0 +1,73 @@
+---
+title: "Bayesian Statistics"
+---
+
+#### **Core Features**
+
+-   Makes direct probability statements about *all* unknown quantities in a model
+
+-   Based on Bayes' Theorem and determination of Priors (i.e. conditions on the data, since that is only thing known for certain)
+
+    -   "Given this data, what parameter(s) is parameter values is most likely to be true?"
+
+    -   Uses joint probability distribution of the data and the parameters (as set by priors) to make inference (i.e., to become the posterior estimates)
+
+-   "True" parameter value is assumed to be within the prior distribution (which could include zero!), and is calculated based on the probability of it being a specific value within that distribution, given the data
+
+-   Transparent accounting for all sources of variation
+
+-   Works better with small sample sizes
+
+![](images/bayes.png){fig-align="center" width="500"}
+
+------------------------------------------------------------------------
+
+#### **Determining Parameter Values**
+
+1.  Set **prior distributions** for each possible parameter value (i.e. "probability of parameters")
+
+2.  Observed y-values used to calculate "probability of the data, given theta" (i.e. joint probability of each individual data point, given a specific value of a parameter)
+
+3.  The "probability of the data" *would be* the joint probability of obtaining each individual y-data point summed over *all possible values* of *all the parameters*. But this is computationally difficult so instead a **Sampler Algorithm and MCMC** sample values from the posteriors, given the joint probabilities. Because the "probability of the data" is constant, the posterior distribution is proportional to the numerator of Bayes Theorem, and Samplers/MCMC can sample from the un-normalized posterior distribution to calculate summary statistics that allow for characterization of the true posterior distribution (i.e. basically make a histogram to characterize the posterior distribution).
+
+    -   [Samplers]{.underline}:
+
+        -   Set arbitrary initial values of all parameters
+
+        -   Change one parameter value to a different number, keeping all others the same
+
+        -   Calculate joint probability/likelihood over all individual data points
+
+        -   If the joint probability is higher with the new value than the old one, keep new value
+
+        -   Move to next parameter and repeat
+
+    <!-- -->
+
+    -   [MCMC:]{.underline}
+
+        -   Rather than sampling numbers randomly, samples are dependent on the previous sample
+
+        -   Parameter samples are drawn such that they are mostly around peaks (or troughs)
+
+            -   Takes time for the algorithm to converge on/find peaks/troughs, so "burn in" early samples must be discarded
+
+            -   Allows the shape of the distribution to be characterized
+
+4.  Posteriors (i.e. "probability of parameters, given the data") calculated
+
+    -   As sample size increases, the posterior resembles a normal distribution
+
+    -   As sample size increases, the prior values become less important/have less effect on the posteriors
+
+5.  **Credible Intervals** give probability that parameter value is contained between two numbers
+
+------------------------------------------------------------------------
+
+#### **Random Effects**
+
+-   Posterior distribution calculated agnostic of random effect (i.e. only for fixed effects, random effects removed by integration)
+
+-   Sample of posterior distribution taken only using samples from a given category of random effect, and ignoring all other parameters
+
+-   Coefficient for random effect calculated based on this sample posterior distribution
