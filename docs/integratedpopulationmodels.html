@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Integrated Population Models – Quick Guide to Statistics</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-c1fac2584b48ed01fb6e278e36375074.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./integratedpopulationmodels.html">Integrated Population Models</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Quick Guide to Statistics</a> 
+    </div>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./studydesignbasics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Study Design 101</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./modelingbasics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Models and Modeling 101</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Hierarchical Models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Hierarchical Modeling</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./frequentist.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Frequentist Statistics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./bayesian.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bayesian Statistics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ecologicalorganizationallevels.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ecological Organizational Levels</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./modeltypesoverview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Model Type Overview</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./occupancy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Occupancy Modeling</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./singlepopulationabundance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Single Population Abundance Modeling</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./survival.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Survival Modeling</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./multistatemodels.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Multistate Modeling</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./jollysebermodels.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Jolly Seber Models</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./integratedpopulationmodels.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Integrated Population Models</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#three-steps-are-necessary-for-ipm-construction" id="toc-three-steps-are-necessary-for-ipm-construction" class="nav-link active" data-scroll-target="#three-steps-are-necessary-for-ipm-construction"><u><strong>Three steps are necessary for IPM construction:</strong></u></a>
+  <ul class="collapse">
+  <li><a href="#how-are-parameters-estimated" id="toc-how-are-parameters-estimated" class="nav-link" data-scroll-target="#how-are-parameters-estimated"><strong>How are parameters estimated?</strong></a></li>
+  </ul></li>
+  <li><a href="#other-considerations" id="toc-other-considerations" class="nav-link" data-scroll-target="#other-considerations"><strong>Other considerations</strong></a>
+  <ul class="collapse">
+  <li><a href="#how-are-parameters-estimated-with-immigration-and-time-varying-parameters" id="toc-how-are-parameters-estimated-with-immigration-and-time-varying-parameters" class="nav-link" data-scroll-target="#how-are-parameters-estimated-with-immigration-and-time-varying-parameters"><strong>How are parameters estimated (with immigration and time varying parameters)?</strong></a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Integrated Population Models</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Integrated population models</strong> link <strong>vital rates</strong> and <strong>population size,</strong> using <strong>population count data,</strong> along with <strong>individual level data</strong> (capture-recapture, ring recovery, etc). In a close population, these vital rates will consist of <strong>birth and death rates</strong> only, but in an open population there may also be <strong>immigration and emigration rates</strong>.</p>
+<p>The strength of this approach is that several types of models estimate the same parameters (survival, fecundity, etc), so you can run all of them simultaneously using various datasets, but using the same single variable of interest (survival, fecundity, etc).</p>
+<p>Vital rates and population counts may be correlated post-hoc to indicate the strength of each vital rate’s contribution to overall population size. Note: unless observation data is collected related to the population count surveys, then “detection probability” can’t be formally estimated, and population count models will be biased. However, when this data is collected it can be incorporated in the form of a formal “observation process” submodel.</p>
+<p>No goodness-of-fit tests formally exist for IPMs at se moment, though individual likelihoods may be assessed on their fit to separate, individual datasets.</p>
+<ul>
+<li><p><strong>Y-response data(sets):</strong></p>
+<ul>
+<li><strong><em>Population Counts</em></strong></li>
+</ul></li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Year 1</th>
+<th>Year 2</th>
+<th>Year 3</th>
+<th>Year 4</th>
+<th>Year 5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>4500</td>
+<td>4800</td>
+<td>4400</td>
+<td>5900</td>
+<td>5100</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p><strong><em>Capture-recapture data</em></strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Release Year</th>
+<th>Year 1</th>
+<th>Year 2</th>
+<th>Year 3</th>
+<th>Year 4</th>
+<th>Year 5</th>
+<th>Never Recaptured</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p><strong>Year 1</strong></p>
+<p><sub><strong>juvenile</strong></sub></p></td>
+<td>11</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>70</td>
+</tr>
+<tr class="even">
+<td><p><strong>Year 2</strong></p>
+<p><sub><strong>juvenile</strong></sub></p></td>
+<td>0</td>
+<td>12</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>52</td>
+</tr>
+<tr class="odd">
+<td><p><strong>Year 3</strong></p>
+<p><sub><strong>juvenile</strong></sub></p></td>
+<td>0</td>
+<td>0</td>
+<td>15</td>
+<td>5</td>
+<td>1</td>
+<td>42</td>
+</tr>
+<tr class="even">
+<td><p><strong>Year 4</strong></p>
+<p><sub><strong>juvenile</strong></sub></p></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>8</td>
+<td>3</td>
+<td>51</td>
+</tr>
+<tr class="odd">
+<td><p><strong>Year 5</strong></p>
+<p><sub><strong>juvenile</strong></sub></p></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>4</td>
+<td>61</td>
+</tr>
+<tr class="even">
+<td><p><strong>Year 1</strong></p>
+<p><sub><strong>adult</strong></sub></p></td>
+<td>10</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>14</td>
+</tr>
+<tr class="odd">
+<td><p><strong>Year 2</strong></p>
+<p><sub><strong>adult</strong></sub></p></td>
+<td>0</td>
+<td>7</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>25</td>
+</tr>
+<tr class="even">
+<td><p><strong>Year 3</strong></p>
+<p><sub><strong>adult</strong></sub></p></td>
+<td>0</td>
+<td>0</td>
+<td>12</td>
+<td>2</td>
+<td>0</td>
+<td>20</td>
+</tr>
+<tr class="odd">
+<td><p><strong>Year 4</strong></p>
+<p><sub><strong>adult</strong></sub></p></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>10</td>
+<td>2</td>
+<td>21</td>
+</tr>
+<tr class="even">
+<td><p><strong>Year 5</strong></p>
+<p><sub><strong>adult</strong></sub></p></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>10</td>
+<td>20</td>
+</tr>
+</tbody>
+</table></li>
+<li><p><strong><em>Productivity data</em></strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Count</th>
+<th>Year 1</th>
+<th>Year 2</th>
+<th>Year 3</th>
+<th>Year 4</th>
+<th>Year 5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td># Chicks</td>
+<td>64</td>
+<td>132</td>
+<td>86</td>
+<td>154</td>
+<td>134</td>
+</tr>
+<tr class="even">
+<td># Nests</td>
+<td>21</td>
+<td>28</td>
+<td>26</td>
+<td>38</td>
+<td>23</td>
+</tr>
+</tbody>
+</table></li>
+</ul>
+<section id="three-steps-are-necessary-for-ipm-construction" class="level2">
+<h2 class="anchored" data-anchor-id="three-steps-are-necessary-for-ipm-construction"><u><strong>Three steps are necessary for IPM construction:</strong></u></h2>
+<p><strong>1) Develop population model that links demographic rates to changes in population size (typically age or stage stratified)</strong></p>
+<ul>
+<li><p>Determine age and/or stage classes</p>
+<ul>
+<li>ex: 1 year old and 1+ year olds, females only</li>
+</ul></li>
+<li><p>Assign survival and fecundity terms to each relevant age/stage</p>
+<ul>
+<li>ex: Survival: S<sub>juveniles</sub>, S<sub>adults</sub>, Fecundity: f/2 (since only females)</li>
+</ul></li>
+<li><p>Formulate equation for how population size N should be for each age/stage</p>
+<ul>
+<li><p>E[N<sub>1,&nbsp;t+1</sub> | N<sub>1,t</sub>, N<sub>ad,t</sub>] = (N<sub>1,t</sub> * S<sub>juvenile,t</sub> * f<sub>t</sub>/2) + (N<sub>adult,t</sub> * s<sub>adult,t</sub> * f<sub>t</sub>/2)</p></li>
+<li><p>E[N<sub>adult,&nbsp;t+1</sub> | N<sub>adult,t</sub>] = (N<sub>1,t</sub> * S<sub>adult,t</sub>) + (N<sub>adult,t</sub> * S<sub>adult,t</sub>)</p></li>
+</ul></li>
+<li><p>Set relevant probability distribution to each age/stage of N</p>
+<ul>
+<li><p>N<sub>1,t+1</sub> ~ Poisson(N<sub>1,t</sub> * S<sub>juvenile,t</sub> * f<sub>t</sub>/2 + N<sub>adult,t</sub> * S<sub>adult,t</sub> * f<sub>t</sub>/2)</p>
+<ul>
+<li>Poisson for N<sub>1</sub> counts, since number of young doesn’t have upper limit</li>
+</ul></li>
+<li><p>N<sub>adult,&nbsp;t+1</sub> ~ Binomial(N<sub>1,t</sub> + N<sub>adult,t</sub> * S<sub>adult,t</sub>)</p>
+<ul>
+<li>Binomial for N<sub>adult</sub> counts, since can’t be more adults than number of previously alive individuals of adults</li>
+</ul></li>
+</ul></li>
+</ul>
+<p><strong>2) Write down likelihood of all data sets available</strong></p>
+<ul>
+<li><p>State-space model (base)</p>
+<ul>
+<li><p>State Process:</p>
+<ul>
+<li><p>N<sub>1,t+1</sub> ~ Poisson(N<sub>1,t</sub> * S<sub>juvenile,t</sub> * f<sub>t</sub>/2 + N<sub>adult,t</sub> * S<sub>adult,t</sub> * f<sub>t</sub>/2)</p></li>
+<li><p>N<sub>adult,&nbsp;t+1</sub> ~ Binomial(N<sub>1,t</sub> + N<sub>adult,t</sub> * S<sub>adult,t</sub>)</p></li>
+</ul></li>
+<li><p>Observation Process:</p>
+<ul>
+<li><p>y<sub>t</sub> = (N<sub>1,t</sub> + N<sub>adult,t</sub>) + η<sub>t</sub></p></li>
+<li><p>log(y<sub>t</sub>) = log(N<sub>1,t</sub> + N<sub>adult,t</sub>)</p>
+<ul>
+<li><p>y<sub>t</sub> ~ Poisson(N<sub>1,t</sub> + N<sub>adult,t</sub>) + η<sub>t</sub></p></li>
+<li><p>η<sub>t</sub> ~ Normal(0, sd<sub>y</sub><sup>2</sup>) (observation error)</p></li>
+</ul></li>
+</ul></li>
+<li><p>L<sub>SS</sub>(y | N, S<sub>juvenile</sub>, S<sub>adult</sub>,f,sd<sub>y</sub><sup>2</sup>) = L<sub>observation</sub>(y | N, sd<sub>y</sub><sup>2</sup>) * L<sub>survival</sub>(N | S<sub>juvenile</sub>, S<sub>adult</sub>, f)</p></li>
+</ul></li>
+<li><p>Survival</p>
+<ul>
+<li>L<sub>CJS</sub>(m | N, S<sub>juvenile</sub>, S<sub>adult</sub>, p)</li>
+</ul></li>
+<li><p>Fecundity</p>
+<ul>
+<li><p>L<sub>fecundity</sub>(J,R | f)</p>
+<ul>
+<li><p>J = number young counted</p></li>
+<li><p>R = number surveyed broods</p></li>
+<li><p>f = productivity</p></li>
+</ul></li>
+</ul></li>
+</ul>
+<p><strong>3) Construct joint likelihood and make inferences</strong></p>
+<ul>
+<li><p>L<sub>IPM</sub> = (L<sub>observation</sub> * L<sub>state</sub>) * L<sub>CJS</sub> * L<sub>productivity</sub></p></li>
+<li><p>In theory, to calculate joint likelihood through simple multiplication all data sets should be <strong>independent</strong> of one another (i.e.&nbsp;individuals in the capture-recapture dataset shouldn’t occur in the population counts, as this functionally reduced sample size). Otherwise, estimates <strong>won’t necessarily be inaccurate</strong>, but may express <strong>overly high precision</strong>.</p>
+<ul>
+<li><p>However, violations are <strong>only really possible between the base state-space population model, which contains some information about survival and productivity, and one of the other data sets</strong>. The survival only dataset and the productivity only data set inherently can’t really have overlap.</p></li>
+<li><p>If an adjunct dataset contains lots of information about a vital rate, such as a CJS dataset, this will overwhelm the base state-space model, which contains little information, and estimates aren’t affected. However, if an adjunct data set contains similarly little information as the base state-space model, such as a mark-recovery dataset, then estimates be be effected.</p></li>
+</ul></li>
+</ul>
+<hr>
+<section id="how-are-parameters-estimated" class="level3">
+<h3 class="anchored" data-anchor-id="how-are-parameters-estimated"><strong>How are parameters estimated?</strong></h3>
+<p>1) Define Priors (of variables of interest)</p>
+<ul>
+<li><p>When setting population size priors, it’s better to use informative priors, since too vague/large priors may make chains have hard time converging</p></li>
+<li><p>Parameters may be constant through time or change</p></li>
+</ul>
+<blockquote class="blockquote">
+<p><em># Observation Error</em></p>
+<p>tauy &lt;- pow(sigma.y, -2)</p>
+<p>sigma.y ~ duinf(0, 50)</p>
+<p>sigma2.y &lt;- pow(sigma.y, 2)</p>
+<p><em># Initial Population Sizes</em></p>
+<p>N1[1] ~ dnorm(100, 0.0001)</p>
+<p>Nad[1] ~ dnorm(100, 0.0001)</p>
+<p><em># Survival, recap probabilities and productivity</em></p>
+<p>mean.sjuv ~ dunif(0,1)</p>
+<p>mean.sad~ dunif(0,1)</p>
+<p>mean.p ~ dunif(0,1)</p>
+<p>mean.fec ~ dunif(0,20)</p>
+<p>for (t in 1:(nyears-1)) {</p>
+<p>sjuv[t] &lt;- mean.sjuv</p>
+<p>sad[t] &lt;- mean.sad</p>
+<p>p[t] &lt;- mean.p</p>
+<p>f[t] &lt;- mean.fec</p>
+<p>}</p>
+</blockquote>
+<ol start="2" type="1">
+<li>Set Calculation for Derived Parameters</li>
+</ol>
+<blockquote class="blockquote">
+<p><em># Population growth rate</em></p>
+<p>for (t in 1:(nyears-1) {</p>
+<p>lambda[t] &lt;- Ntot[t+1]/Ntot[t]</p>
+<p>}</p>
+</blockquote>
+<ol start="3" type="1">
+<li>Set Likelihoods for each component processes</li>
+</ol>
+<blockquote class="blockquote">
+<p><strong><em># Population count data</em></strong></p>
+<p><em># State-space process</em></p>
+<p>for (t in 2:nyears) {</p>
+<p>N1[t] ~ dpois(f[t-1]/2 * Ntot[t-1] * sjuv[t-1] ) <em># N1s are product of how many chicks the total population of previous step produced, and how many of those survived</em></p>
+<p>Nad[t] ~ dbin(sad[t-1], Ntot[t-1])</p>
+<p>}</p>
+<p>for (t in 1:nyears) {</p>
+<p>Ntot[t] &lt;- Nad[t] + N1[t]</p>
+<p>}</p>
+<p><em># Observation Process</em></p>
+<p>for (t in 1:nyears) {</p>
+<p>y[t] ~ dnorm(Ntot[t], tauy)</p>
+<p>}</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong><em># Capture-recapture survival data (CJS model, 2 age classes)</em></strong></p>
+<p><em># Multinomial Likelihood</em></p>
+<p>for (t in 1:2*(nyears-1)) {</p>
+<p>m[t,1:nyears] ~ dmulti(pr[t,], r[t])</p>
+<p>}</p>
+<p><em># Calculate amount released individuals</em></p>
+<p>for (t in 1:2*(nyears-1)) {</p>
+<p>r[t] &lt;- sum(m[t,]) <em># calculate number individuals released per year</em></p>
+<p>}</p>
+<p><em># m-array probabilities of chicks</em></p>
+<p>for (t in 1:(nyears-1)) {</p>
+<p><em># Main diagonal</em></p>
+<p>q[t] &lt;- 1-p[t] <em># probability not detected</em></p>
+<p>pr[t,t] &lt;- sjuv[t] * p[t]</p>
+<p><em># Above main diagonal</em></p>
+<p>for (j in (t+1):(nyears-1)) {</p>
+<p>pr[t,j] &lt;- sjuv[t] * prod(sad[(t+1):j]) * prod(q[t:(j-1)]) * p[j]</p>
+<p>}</p>
+<p><em># Below main diagonal</em></p>
+<p>for (j in 1:(t-1)) {</p>
+<p>pr[t,j] &lt;- 0</p>
+<p>}</p>
+<p><em># Last column: probability of non-recapture</em></p>
+<p>pr[t,nyears] &lt;- 1-sum(pr[t,1:(nyears-1)])</p>
+<p>}</p>
+<p><em># m-array probabilities of adults</em></p>
+<p>for (t in 1:(nyears-1)) {</p>
+<p><em># Main diagonal</em></p>
+<p>pr[t+nyears-1,t] &lt;- sad[t] * p[t]</p>
+<p><em># Above main diagonal</em></p>
+<p>for (j in (t+1):(nyears-1)) {</p>
+<p>pr[t+nyears-1,j] &lt;- prod(sad[t:j]) * prod(q[t:(j-1)]) <em>*</em> p[j]</p>
+<p>}</p>
+<p><em># Below main diagonal</em></p>
+<p>for (j in 1:(t-1) {</p>
+<p>pr[t+nyears-1,j] &lt;- 0</p>
+<p>}</p>
+<p><em># Last column</em></p>
+<p>pr[t+nyears-1,nyears] &lt;- 1-sum(pr[t+nyears-1,1:(nyears-1)])</p>
+<p>}</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong><em># Productivity data</em></strong></p>
+<p>for (t in 1:(nyears-1)) {</p>
+<p>J[t] ~ dpois(rho[t])</p>
+<p>rho[t] &lt;- R[t]*f[t]</p>
+<p>}}</p>
+</blockquote>
+<hr>
+</section>
+</section>
+<section id="other-considerations" class="level2">
+<h2 class="anchored" data-anchor-id="other-considerations"><strong>Other considerations</strong></h2>
+<ul>
+<li><p>Estimating productivity without productivity data</p>
+<ul>
+<li><p>Because population count data inherently includes data on all vital rates, it’s possible to make inference about vital rates not explicitly measured. For example, with just population counts and capture-recapture data, it would be possible to estimate productivity.</p></li>
+<li><p>This would not involve changing the overall model structure at all, other than the “productivity” section would be removed, and there would be no input for “f[t].”</p></li>
+</ul></li>
+<li><p>IPMs for Population Viability Analysis</p>
+<ul>
+<li><p>IPMs can forecast population size into the future by extending the loops of the state process and adapting the prior definitions of demographic rates to cover additional years. These forecasts will include uncertainty, which can then be used to compute population extinction probabilities, or population prediction intervals</p>
+<ul>
+<li><p>To do this, if demographic parameters don’t change year to year, then literally just “+t.pred,” where t.pred is the number of additional years, onto any of the “nyears-1” in the for loops for the priors and population count system process</p></li>
+<li><p>If demographic parameters do change year to year, then estimate random year effects (i.e.&nbsp;estimate a mean and a temporal variance of demographic parameters from observed data, and future realizations of the demographic rates could sample from those distributions)</p></li>
+</ul></li>
+</ul></li>
+<li><p>Immigration Rate Estimation</p>
+<ul>
+<li><p>Population count contains data on immigration, which can be sussed out if capture-recapture and fecundity data are obtained</p>
+<ul>
+<li><p>Separate age classes and add additional abundance count N for immigration</p>
+<p>N<sub>1,t+1</sub> = Poisson((N<sub>1,t</sub> + N<sub>adult,t</sub> + N<sub>im,t</sub>) * f<sub>t</sub>/2 * s<sub>juvenile,t</sub>)</p>
+<p>N<sub>adult,t+1</sub> = Binomial((N<sub>1,t</sub> + N<sub>adult,t</sub> + N<sub>im,t</sub>) * s<sub>adult,t</sub>)</p>
+<p>N<sub>im,t+1</sub> = Poisson((N<sub>1,t</sub> + N<sub>adult,t</sub> + N<sub>im,t</sub>) * w<sub>t</sub>)</p>
+<ul>
+<li>w<sub>t</sub> = immigration rate (i.e.&nbsp;immigrants in year t+1 per individual in t)</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul>
+<section id="how-are-parameters-estimated-with-immigration-and-time-varying-parameters" class="level3">
+<h3 class="anchored" data-anchor-id="how-are-parameters-estimated-with-immigration-and-time-varying-parameters"><strong>How are parameters estimated (with immigration and time varying parameters)?</strong></h3>
+<p>1) Define Priors (of variables of interest)</p>
+<blockquote class="blockquote">
+<p><em># Initial Population Sizes</em></p>
+<p>N1[1] ~ dnorm(100, 0.0001)</p>
+<p>NadSurv[1] ~ dnorm(100, 0.0001)</p>
+<p>NadImm[1] ~ dnorm(100, 0.0001)</p>
+<p><em># Mean demographic parameters</em></p>
+<p>l.mphij ~ dnorm(0,10)</p>
+<p>l.mphia~ dnorm(0,10)</p>
+<p>l.mfec ~ dnorm(0,10)</p>
+<p>l.p ~ dnorm(0,10)</p>
+<p><em># Precision of standard deviation of temporal variability</em></p>
+<p>sig.phij &lt;- dunif(0,10)</p>
+<p>tau.phij &lt;- pow(sig.phij, -2)</p>
+<p>sig.phia &lt;- dunif(0,10)</p>
+<p>tau.phia &lt;- pow(sig.phia, -2)</p>
+<p>sig.fec &lt;- dunif(0,10)</p>
+<p>tau.fec &lt;- pow(sig.fec, -2)</p>
+<p>sig.im &lt;- dunif(0,10)</p>
+<p>tau.im &lt;- pow(sig.im, -2)</p>
+<p><em># Distribution of Error terms</em></p>
+<p>for (t in 1:(nyears-1)) {</p>
+<p>epsilon.phij[t] ~ dnorm(0,tau.phij)</p>
+<p>epsilon.phia[t] ~ dnorm(0,tau.phia)</p>
+<p>epsilon.fec[t] ~ dnorm(0,tau.fec)</p>
+<p>epsilon.im[t] ~. dnorm(0,tau.im)</p>
+<p>}</p>
+<p><em># Constrain Parameters</em></p>
+<p>for (t in 1:(nyears-1)) {</p>
+<p>logit(phij[t]) &lt;- l.mphij + epsilon.phj[t] <em># juvenile apparent survival</em></p>
+<p>logit(phia[t]) &lt;- l.mphia + epsilon.phia[t] <em># adult apparent survival</em></p>
+<p>log(f[t]) &lt;- l.mfec + epsilon.fec[t] <em># productivity</em></p>
+<p>log(omega[t]) &lt;- l.mim+epsilon.im[t] <em># immigration</em></p>
+<p>logit(p[t]) &lt;- l.p <em># recapture probability</em></p>
+<p>}</p>
+</blockquote>
+<ol start="2" type="1">
+<li>Set Calculation for Derived Parameters</li>
+</ol>
+<blockquote class="blockquote">
+<p>mphij &lt;- exp(l.mphij)/(1+exp(l.mphij)) <em># mean juvenile survival probability</em></p>
+<p>mphia &lt;- exp(l.mphia)/(1+exp(l.mphia)) <em># mean adult survival probability</em></p>
+<p>mfec &lt;- exp(l.mfec) <em># mean productivity</em></p>
+<p>mim &lt;- exp(l.mim) <em># mean immigration rate</em></p>
+<p><em># Population growth rate</em></p>
+<p>for (t in 1:(nyears-1) {</p>
+<p>lambda[t] &lt;- Ntot[t+1]/Ntot[t]</p>
+<p>logla &lt;- log(lambda[t])</p>
+<p>}</p>
+<p>mlam &lt;- exp((1/(nyears-1)) * sum(logla[1:(nyears-1)])) <em># geometric mean</em></p>
+</blockquote>
+<ol start="3" type="1">
+<li>Set Likelihoods for each component processes</li>
+</ol>
+<blockquote class="blockquote">
+<p><strong><em># Population count data</em></strong></p>
+<p><em># State-space process</em></p>
+<p>for (t in 2:nyears) {</p>
+<p>N1[t] ~ dpois(f[t-1] * 0.5 * Ntot[t-1] * phij[t-1] ) <em># N1s are product of how many chicks the total population of previous step produced, and how many of those survived</em></p>
+<p>NadSurv[t] ~ dbin(phia[t-1], Ntot[t-1])</p>
+<p>NadImm[t] ~ dpois(Ntot[t-1] * omega[t-1])</p>
+<p>}</p>
+<p><em># Observation Process</em></p>
+<p>for (t in 1:nyears) {</p>
+<p>Ntot[t] &lt;- NadSurv[t] + NadImm + N1[t]</p>
+<p>y[t] ~ dpois(Ntot[t])</p>
+<p>}</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong><em># Capture-recapture survival data (CJS model, 2 age classes)</em></strong></p>
+<p><em># Multinomial Likelihood</em></p>
+<p>for (t in 1:(nyears-1)) {</p>
+<p>marray.j[t,1:nyears] ~ dmulti(pr.j[t,], r.j[t])</p>
+<p>marray.a[t,1:nyears] ~ dmulti(pr.a[t,], r.a[t])</p>
+<p>}</p>
+<p><em># Calculate amount released individuals</em></p>
+<p>for (t in 1:2*(nyears-1)) {</p>
+<p>r.j[t] &lt;- sum(marray.j[t,])</p>
+<p>r.a[t] &lt;- sum(marray.a[t,])</p>
+<p>}</p>
+<p><em># m-array probabilities of chicks</em></p>
+<p>for (t in 1:(nyears-1)) {</p>
+<p><em># Main diagonal</em></p>
+<p>q[t] &lt;- 1-p[t] <em># probability not detected</em></p>
+<p>pr.j[t,t] &lt;- phi.j[t] * p[t]</p>
+<p><em># Above main diagonal</em></p>
+<p>for (j in (t+1):(nyears-1)) {</p>
+<p>pr.j[t,j] &lt;- phij[t] * prod(phia[(t+1):j]) * prod(q[t:(j-1)]) * p[j]</p>
+<p>}</p>
+<p><em># Below main diagonal</em></p>
+<p>for (j in 1:(t-1)) {</p>
+<p>pr.j[t,j] &lt;- 0</p>
+<p>}</p>
+<p><em># Last column: probability of non-recapture</em></p>
+<p>pr.j[t,nyears] &lt;- 1-sum(pr.j[t,1:(nyears-1)])</p>
+<p>}</p>
+<p><em># m-array probabilities of adults</em></p>
+<p>for (t in 1:(nyears-1)) {</p>
+<p><em># Main diagonal</em></p>
+<p>pr.a[t+nyears-1,t] &lt;- phia[t] * p[t]</p>
+<p><em># Above main diagonal</em></p>
+<p>for (j in (t+1):(nyears-1)) {</p>
+<p>pr.a[t+nyears-1,j] &lt;- prod(phia[t:j]) * prod(q[t:(j-1)]) <em>*</em> p[j]</p>
+<p>}</p>
+<p><em># Below main diagonal</em></p>
+<p>for (j in 1:(t-1) {</p>
+<p>pr.a[t+nyears-1,j] &lt;- 0</p>
+<p>}</p>
+<p><em># Last column</em></p>
+<p>pr.a[t+nyears-1,nyears] &lt;- 1-sum(pr.a[t+nyears-1,1:(nyears-1)])</p>
+<p>}</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong><em># Productivity data</em></strong></p>
+<p>for (t in 1:(nyears-1)) {</p>
+<p>J[t] ~ dpois(rho[t])</p>
+<p>rho[t] &lt;- R[t]*f[t]</p>
+<p>}}</p>
+</blockquote>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
