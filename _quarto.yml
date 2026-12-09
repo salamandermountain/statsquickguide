@@ -8,6 +8,8 @@ website:
     style: "floating"
     search: false
     contents:
+    - text: "Index"
+      href: index.qmd
     - text: "Study Design 101"
       href: studydesignbasics.qmd
     - text: "Models and Modeling 101"
